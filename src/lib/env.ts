@@ -6,6 +6,9 @@ const envSchema = z.object({
   AUTH_SECRET: z.string().min(32),
   ENROLLMENT_WEBHOOK_SECRET: z.string().min(16),
   VIDEO_SIGNING_SECRET: z.string().min(16),
+  EXECUTION_API_URL: z.string().url().optional(),
+  EXECUTION_API_KEY: z.string().min(16).optional(),
+  EXECUTION_WORKER_TOKEN: z.string().min(16).optional(),
 });
 
 export function getEnv() {
@@ -15,5 +18,8 @@ export function getEnv() {
     AUTH_SECRET: process.env.AUTH_SECRET,
     ENROLLMENT_WEBHOOK_SECRET: process.env.ENROLLMENT_WEBHOOK_SECRET,
     VIDEO_SIGNING_SECRET: process.env.VIDEO_SIGNING_SECRET,
+    EXECUTION_API_URL: process.env.EXECUTION_API_URL,
+    EXECUTION_API_KEY: process.env.EXECUTION_API_KEY,
+    EXECUTION_WORKER_TOKEN: process.env.EXECUTION_WORKER_TOKEN,
   });
 }
