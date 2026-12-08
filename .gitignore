@@ -11,3 +11,7 @@ prisma/migrations/
 tsconfig.tsbuildinfo
 .vercel/
 .turbo/
+CONTRIBUTING.md
+SECURITY.md
+.github/pull_request_template.md
+docs/
