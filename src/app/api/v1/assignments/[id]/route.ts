@@ -12,10 +12,12 @@ export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
   const assignment = await prisma.assignment.findUnique({
     where: { id },
-    include: { quiz: { include: { questions: { orderBy: { sortOrder: "asc" } } } } },
+    include: {
+      quiz: { include: { questions: { orderBy: { sortOrder: "asc" } } } },
+      coding: { include: { testCases: { orderBy: { sortOrder: "asc" } } } },
+    },
   });
-  if (!assignment || assignment.type !== "QUIZ")
-    return NextResponse.json({ error: "quiz_not_found" }, { status: 404 });
+  if (!assignment) return NextResponse.json({ error: "assignment_not_found" }, { status: 404 });
 
   const staffRoles: Role[] = [Role.SUPER_ADMIN, Role.COACH, Role.TA];
   const staff = staffRoles.includes(user.role);
@@ -24,6 +26,30 @@ export async function GET(_request: Request, context: RouteContext) {
   });
   if (!staff && (assignment.status !== "PUBLISHED" || enrollment?.status !== "ACTIVE")) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  if (assignment.type === "CODING" && assignment.coding) {
+    return NextResponse.json({
+      assignment: {
+        id: assignment.id,
+        title: assignment.title,
+        type: assignment.type,
+        status: assignment.status,
+        dueAt: assignment.dueAt,
+        coding: {
+          statementMd: assignment.coding.statementMd,
+          starterCode: assignment.coding.starterCode,
+          language: assignment.coding.language,
+          testCases: assignment.coding.testCases
+            .filter((testCase) => staff || !testCase.isHidden)
+            .map((testCase) => ({
+              id: testCase.id,
+              input: testCase.input,
+              ...(staff ? { expected: testCase.expected, isHidden: testCase.isHidden } : {}),
+            })),
+        },
+      },
+    });
   }
 
   const questions = assignment.quiz?.questions.map((question) => ({
