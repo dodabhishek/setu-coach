@@ -67,6 +67,8 @@ model User {
   id              String              @id @default(cuid())
   email           String              @unique
   name            String
+  passwordHash    String?
+  emailVerifiedAt DateTime?
   timezone        String              @default("Asia/Kolkata")
   role            Role                @default(STUDENT)
   isActive        Boolean             @default(true)
@@ -75,6 +77,7 @@ model User {
   updatedAt       DateTime            @updatedAt
   enrollments     CohortEnrollment[]
   sessions        AppSession[]
+  authChallenges  AuthChallenge[]
   auditEvents     AuditEvent[]
   submissions     Submission[]
   notifications   Notification[]
@@ -94,6 +97,18 @@ model AppSession {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, revokedAt])
+}
+
+model AuthChallenge {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  type       String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, type, expiresAt])
 }
 
 model Course {
