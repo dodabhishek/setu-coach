@@ -1,0 +1,5 @@
+# <type>(<scope>): <subject>
+# Types: feat, fix, docs, style, refactor, test, chore, perf, ci, revert
+# Subject: imperative mood, no period, max 50 chars
+#
+# Explain why in the body when the change is not self-evident.

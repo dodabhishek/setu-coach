@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/setucoach
+      APP_URL: http://localhost:3000
+      AUTH_SECRET: ci-build-secret-ci-build-secret-ci-build
+      ENROLLMENT_WEBHOOK_SECRET: ci-webhook-secret
+      VIDEO_SIGNING_SECRET: ci-video-secret
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: setucoach
+        ports: [5432:5432]
+        options: >-
+          --health-cmd="pg_isready -U postgres -d setucoach"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run db:generate
+      - run: npm run db:validate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
