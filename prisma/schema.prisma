@@ -58,6 +58,11 @@ enum SubmissionStatus {
   TIMEOUT
 }
 
+enum SubmissionMode {
+  RUN_CODE
+  FINAL
+}
+
 enum NotificationChannel {
   IN_APP
   EMAIL
@@ -275,6 +280,7 @@ model Submission {
   code        String?
   answers     Json?
   status      SubmissionStatus @default(QUEUED)
+  mode        SubmissionMode   @default(FINAL)
   score       Decimal?         @db.Decimal(5, 2)
   submittedAt DateTime         @default(now())
   assignment  Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
@@ -282,7 +288,7 @@ model Submission {
   results     TestCaseResult[]
   feedback    GradeFeedback[]
   disputes    GradeDispute[]
-  @@unique([assignmentId, userId, attemptNo])
+  @@unique([assignmentId, userId, mode, attemptNo])
   @@index([userId, assignmentId])
 }
 
