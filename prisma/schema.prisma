@@ -140,7 +140,20 @@ model Cohort {
   enrollments CohortEnrollment[]
   sessions    LearningSession[]
   assignments Assignment[]
+  scorecardConfig ScorecardConfig?
   @@index([courseId, status])
+}
+
+model ScorecardConfig {
+  id              String   @id @default(cuid())
+  cohortId        String   @unique
+  attendanceWeight Int     @default(25)
+  watchWeight      Int     @default(25)
+  quizWeight       Int     @default(25)
+  codingWeight     Int     @default(25)
+  formulaVersion   Int     @default(1)
+  updatedAt        DateTime @updatedAt
+  cohort           Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
 }
 
 model CohortEnrollment {
