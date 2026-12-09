@@ -3,6 +3,7 @@ import { Role } from "@prisma/client";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/authorize";
 import { prisma } from "@/lib/prisma";
+import { queueLearningEmail } from "@/lib/notifications/email";
 
 const schema = z.object({ body: z.string().trim().min(1).max(10000) });
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -47,6 +48,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         title: "New assignment feedback",
         body: "Your coach has added feedback. Open your assignment attempt history to read it.",
       },
+    });
+    await queueLearningEmail(tx, {
+      userId: submission.userId,
+      eventId: `feedback:${feedback.id}`,
+      subject: "New assignment feedback",
+      text: "Your coach has added feedback. Sign in to SetuCoach and open your assignment attempt history to read it.",
     });
     return feedback;
   });
