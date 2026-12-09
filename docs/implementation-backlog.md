@@ -5,7 +5,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Course management (list/create/publish shipped in PR #25; editing and archiving remain)
 - [ ] Cohort management (creation/list/detail implemented; editing and lifecycle remain)
 - [ ] Session scheduling (creation with draft/scheduled status implemented; editing and lifecycle remain)
-- [ ] Learner enrollment approvals and management
+- [ ] Learner enrollment approvals and management (roster, approval/suspension/withdrawal implemented; manual invitations remain)
 - [ ] Assignment list, editing, publishing, and submission review
 - [ ] Learner schedule and session detail pages
 - [ ] Resource upload/private storage and recording access

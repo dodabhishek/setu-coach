@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { SessionForm } from "./session-form";
+import { EnrollmentRoster } from "./enrollment-roster";
 
 export const dynamic = "force-dynamic";
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +21,10 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
       course: true,
       sessions: { orderBy: { startsAt: "asc" } },
       _count: { select: { enrollments: true } },
+      enrollments: {
+        orderBy: { createdAt: "desc" },
+        select: { id: true, status: true, user: { select: { name: true, email: true } } },
+      },
     },
   });
   if (!cohort) notFound();
@@ -47,6 +52,11 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
           </article>
         ))}
         {user.role !== "TA" && cohort.status !== "ARCHIVED" && <SessionForm cohortId={id} />}
+        <EnrollmentRoster
+          cohortId={id}
+          enrollments={cohort.enrollments}
+          canManage={user.role !== "TA" && cohort.status !== "ARCHIVED"}
+        />
       </section>
     </main>
   );
