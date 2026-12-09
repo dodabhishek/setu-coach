@@ -8,6 +8,11 @@ import {
   sessionCookieOptions,
 } from "@/lib/auth/session";
 import { loginSchema } from "@/lib/auth/validation";
+import { randomInt } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { requiresMfa } from "@/lib/auth/mfa";
+import { hashSessionToken } from "@/lib/auth/session";
+import { sealText } from "@/lib/security/sealed-text";
 
 export async function POST(request: Request) {
   let input: unknown;
@@ -31,6 +36,59 @@ export async function POST(request: Request) {
 
   const { token, tokenHash } = createSessionToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+  if (requiresMfa(user)) {
+    try {
+      const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+      const text = sealText(
+        `Your SetuCoach sign-in code is ${code}. It expires in 10 minutes. If you did not try to sign in, reset your password.`,
+      );
+      await prisma.$transaction(
+        async (tx) => {
+          const recent = await tx.authChallenge.count({
+            where: {
+              userId: user.id,
+              type: "LOGIN_MFA",
+              createdAt: { gte: new Date(Date.now() - 15 * 60_000) },
+            },
+          });
+          if (recent >= 5) throw new Error("rate_limit");
+          await tx.authChallenge.updateMany({
+            where: { userId: user.id, type: "LOGIN_MFA", consumedAt: null },
+            data: { consumedAt: new Date() },
+          });
+          const challenge = await tx.authChallenge.create({
+            data: {
+              userId: user.id,
+              type: "LOGIN_MFA",
+              tokenHash,
+              codeHash: hashSessionToken(`${token}:${code}`),
+              expiresAt: new Date(Date.now() + 10 * 60_000),
+            },
+          });
+          await tx.emailJob.create({
+            data: {
+              eventId: `mfa:${challenge.id}`,
+              recipient: user.email,
+              subject: "Your SetuCoach sign-in code",
+              text,
+            },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+      return NextResponse.json({ mfaRequired: true, challengeToken: token });
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error:
+            error instanceof Error && error.message === "rate_limit"
+              ? "too_many_codes"
+              : "mfa_unavailable",
+        },
+        { status: error instanceof Error && error.message === "rate_limit" ? 429 : 503 },
+      );
+    }
+  }
 
   await prisma.$transaction([
     prisma.appSession.updateMany({

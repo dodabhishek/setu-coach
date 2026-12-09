@@ -106,6 +106,7 @@ model AppSession {
   tokenHash String   @unique
   expiresAt DateTime
   revokedAt DateTime?
+  mfaVerifiedAt DateTime?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, revokedAt])
@@ -118,6 +119,8 @@ model AuthChallenge {
   type       String
   expiresAt  DateTime
   consumedAt DateTime?
+  codeHash String?
+  attempts Int @default(0)
   createdAt  DateTime  @default(now())
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, type, expiresAt])
