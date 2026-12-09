@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
+import { DisputeForm } from "./dispute-form";
 
 export const dynamic = "force-dynamic";
 export default async function AttemptHistoryPage({
@@ -31,6 +32,10 @@ export default async function AttemptHistoryPage({
     skip: (page - 1) * 20,
     take: 21,
     include: {
+      disputes: {
+        where: { studentId: user.id },
+        select: { id: true, reason: true, status: true, resolution: true },
+      },
       feedback: {
         where: { publishedAt: { lte: new Date() } },
         orderBy: { publishedAt: "desc" },
@@ -60,6 +65,20 @@ export default async function AttemptHistoryPage({
               </details>
             )}
             <h3>Coach feedback</h3>
+            {submission.disputes.map((dispute) => (
+              <div key={dispute.id}>
+                <h3>Grade review: {dispute.status}</h3>
+                <p style={{ whiteSpace: "pre-wrap" }}>{dispute.reason}</p>
+                {dispute.resolution && (
+                  <p style={{ whiteSpace: "pre-wrap" }}>Resolution: {dispute.resolution}</p>
+                )}
+              </div>
+            ))}
+            {!submission.disputes.length &&
+              submission.mode === "FINAL" &&
+              ["PASSED", "FAILED", "ERROR", "TIMEOUT"].includes(submission.status) && (
+                <DisputeForm submissionId={submission.id} />
+              )}
             {!submission.feedback.length && <p>No published feedback yet.</p>}
             {submission.feedback.map((feedback) => (
               <p key={feedback.id} style={{ whiteSpace: "pre-wrap" }}>
