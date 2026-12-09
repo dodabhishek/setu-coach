@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/authorize";
 import { issueCertificateSchema } from "@/lib/certificates/validation";
 import { loadLearnerProgress } from "@/lib/progress/load";
+import { queueLearningEmail } from "@/lib/notifications/email";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
@@ -52,6 +53,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
             title: "Your certificate is ready",
             body: "Open your certificate library to view and download your certificate.",
           },
+        });
+        await queueLearningEmail(tx, {
+          userId: parsed.data.userId,
+          eventId: `certificate:${certificate.id}`,
+          subject: "Your certificate is ready",
+          text: "Sign in to SetuCoach and open your certificate library to download your certificate.",
         });
         return certificate;
       },

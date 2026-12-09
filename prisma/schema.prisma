@@ -394,6 +394,21 @@ model Notification {
   @@index([userId, readAt, createdAt])
 }
 
+model EmailJob {
+  id String @id @default(cuid())
+  eventId String @unique
+  recipient String
+  subject String
+  text String
+  status String @default("PENDING")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  firstAttemptAt DateTime?
+  acceptedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([status, nextAttemptAt])
+}
+
 model NotificationPreference {
   id                      String   @id @default(cuid())
   userId                  String   @unique

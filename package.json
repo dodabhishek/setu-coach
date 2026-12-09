@@ -4,6 +4,7 @@
   "private": true,
   "description": "SetuCoach cohort-based learning platform",
   "scripts": {
+    "worker:email": "tsx scripts/email-worker.ts",
     "worker:execution": "tsx scripts/execution-worker.ts",
     "dev": "next dev",
     "build": "next build",
