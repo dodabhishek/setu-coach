@@ -144,6 +144,27 @@ p {
   padding: 48px;
   box-shadow: 0 12px 40px rgb(23 32 42 / 8%);
 }
+.error-state {
+  max-width: 680px;
+  margin: 10vh auto;
+  border: 1px solid #f0c5c1;
+  border-radius: var(--radius-lg);
+  background: #fffaf9;
+  padding: 40px;
+  box-shadow: var(--shadow-md);
+}
+.error-state h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+}
+.error-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.error-actions .button {
+  margin-top: 0;
+}
 .auth-shell {
   min-height: 80vh;
   display: grid;
@@ -799,7 +820,8 @@ p {
   }
   .hero,
   .auth-card,
-  .empty-state {
+  .empty-state,
+  .error-state {
     padding: 28px 22px;
     border-radius: 18px;
   }
