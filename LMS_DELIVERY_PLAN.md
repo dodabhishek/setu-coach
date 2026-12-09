@@ -15,7 +15,7 @@ Updated: 2026-12-09. Status is based on source inspection and observed tests, no
 
 - Dashboard samples are hardcoded and shown to any unenrolled user, including in production. Percentages and learner counts are not database values.
 - Dashboard selects one enrollment only, can expose pending cohort metadata/work, misses already-started live sessions, and formats dates without the learner timezone.
-- Login sends teachers and TAs to `/dashboard` after authentication; logout does not report HTTP/network failure.
+- Authentication finding at audit start: login sent teachers and TAs to `/dashboard`; logout did not report HTTP/network failure. Corrected in the role-aware authentication feature below.
 - Public signup currently uses a mailto link and an unverified contact address; public registration is not implemented. Enrollment is invitation-based.
 - Watch-progress capture is unfinished. Existing scorecards can therefore show zero recording-review progress.
 - Storage/scanner, execution provider, email delivery/bounce, reminder scheduling, and deployment integration need live verification.
@@ -49,3 +49,5 @@ Each numbered item is a separate feature branch and PR. Start the next after the
 ## Delivery log
 
 - Audit baseline: 95/95 tests passed. Foundation and first auth feature are the initial delivery scope; subsequent features follow the sequence above.
+- Foundation delivered in [PR #48](https://github.com/dodabhishek/setu-coach/pull/48), merged after GitHub CI passed. Local format, lint, schema validation, types and build passed.
+- Role-aware authentication: 46 test files / 113 tests passed, plus format/lint/typecheck/build. Live local database HTTP journeys verified student to `/dashboard`, coach to `/admin`, successful logout and 401 for each revoked session. Student course-creation API request returned 403. Existing MFA verification route tests remain green; new policy tests ensure production/test cannot use the development bypass. Full browser form interaction and live MFA email delivery remain pending; native browser inspection alone is not a passing browser journey.

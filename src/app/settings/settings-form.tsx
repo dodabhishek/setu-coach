@@ -1,6 +1,7 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { endSession } from "@/lib/auth/client-session";
 
 export function SettingsForm({
   name: initialName,
@@ -41,8 +42,7 @@ export function SettingsForm({
     setError("");
     setMessage("");
     try {
-      const response = await fetch("/api/v1/auth/logout", { method: "POST" });
-      if (!response.ok) throw new Error("Could not sign out. Try again.");
+      await endSession();
       router.replace("/login");
       router.refresh();
     } catch (reason) {

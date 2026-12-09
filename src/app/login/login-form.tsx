@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { authenticatedDestination } from "@/lib/auth/client-session";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function LoginForm() {
         setPassword("");
         return;
       }
-      router.push("/dashboard");
+      router.replace(await authenticatedDestination());
       router.refresh();
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Sign-in failed");
