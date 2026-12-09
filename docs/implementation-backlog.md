@@ -8,7 +8,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [x] Learner enrollment roster, approvals/suspension/withdrawal, capacity waitlisting, and manual account setup invitations
 - [x] Assignment management: list, draft editing, publishing, and submission review
 - [x] Learner schedule and session detail pages (recordings/resources tracked separately below)
-- [ ] Resource upload/private storage and recording access
+- [ ] Private resources/recordings (bounded direct upload, scanner-gated promotion, private download/playback UI implemented; live storage/scanner verification remains)
 - [ ] Watch progress capture
 - [ ] External coding worker (process, durable claims/tokens/results and recovery implemented; live provider/deployment verification remains)
 - [x] Final coding submissions, hidden-test execution, rate/attempt limits, and protected learner result screens (live runner verification tracked above)

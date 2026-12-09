@@ -11,7 +11,13 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const session = await prisma.learningSession.findUnique({
     where: { id },
-    include: { cohort: { select: { name: true } } },
+    include: {
+      cohort: { select: { name: true } },
+      resources: {
+        where: { status: "READY" },
+        select: { id: true, name: true, mimeType: true, storageKey: true },
+      },
+    },
   });
   if (!session) notFound();
   const enrollment = await prisma.cohortEnrollment.findUnique({
@@ -37,6 +43,31 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         )}
         {session.status === "CANCELLED" && <p className="notice">This class has been cancelled.</p>}
         <h2>Session notes</h2>
+        {session.resources
+          .filter(
+            (resource) =>
+              resource.mimeType === "video/mp4" && resource.storageKey === session.videoAssetId,
+          )
+          .map((resource) => (
+            <section key={resource.id}>
+              <h2>Class recording</h2>
+              <video
+                controls
+                preload="metadata"
+                style={{ width: "100%" }}
+                src={`/api/v1/assets/${resource.id}/download`}
+              />
+            </section>
+          ))}
+        <h2>Resources</h2>
+        {!session.resources.length && <p>No resources published yet.</p>}
+        {session.resources
+          .filter((resource) => resource.mimeType !== "video/mp4")
+          .map((resource) => (
+            <p key={resource.id}>
+              <a href={`/api/v1/assets/${resource.id}/download`}>{resource.name}</a>
+            </p>
+          ))}
         <p style={{ whiteSpace: "pre-wrap" }}>
           {session.summaryMd || "Notes will appear here when your coach adds them."}
         </p>
