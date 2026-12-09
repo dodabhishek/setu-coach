@@ -2,7 +2,7 @@
 
 | Journey                         | Automated evidence                       | Manual/staging evidence                     | Status                                                     |
 | ------------------------------- | ---------------------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
-| Public landing and login render | Next build/typecheck                     | Browser smoke at 375/768/1440               | Local build pending in this branch                         |
+| Public landing and login render | Next build/typecheck + local HTTP smoke  | Browser smoke at 375/768/1440               | Build and HTTP smoke verified; visual browser pass pending |
 | Student navigation              | `src/lib/navigation.test.ts`             | Click every shell link with seeded student  | Model verified; browser blocked without DB/account         |
 | Staff navigation                | `src/lib/navigation.test.ts`             | Verify TA vs coach/admin visibility         | Model verified; browser blocked without DB/account         |
 | Enrollment and cohort access    | Existing cohort/enrollment tests         | Role and direct URL checks                  | Automated coverage present                                 |

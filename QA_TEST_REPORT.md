@@ -6,13 +6,23 @@ Branch: `feature/48-frontend-modernization`
 ## Automated checks
 
 - Navigation model: 3 tests passed.
-- Full Vitest suite: baseline passed before the branch changes.
+- Full Vitest suite: 43 files and 94 tests passed after the branch changes.
 - TypeScript: passed after the shell integration fix.
 - ESLint: passed after the shell integration fix.
 - Prisma schema validation: passed at baseline.
 - Build: passed; Next.js generated all 26 static pages and the complete route manifest.
 - Bundle measurement: the post-change build reports 103 kB shared first-load JavaScript. A true
   before/after Core Web Vitals comparison is unavailable because no browser baseline was captured.
+
+## Local HTTP smoke
+
+- `/` — 200
+- `/login` — 200
+- `/dashboard` — 200 (unauthenticated fallback)
+- `/api/v1/health` — 200
+- `/api/v1/auth/me` — 401 without a session, as expected
+- Security middleware headers observed: CSP, permissions policy, referrer policy, `nosniff`,
+  `DENY` framing, and request ID.
 
 ## Browser verification boundary
 
