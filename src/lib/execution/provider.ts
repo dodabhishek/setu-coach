@@ -7,7 +7,18 @@ export type ProviderSubmission = {
 
 export type ExecutionProvider = {
   submit(request: ExecutionRequest): Promise<ProviderSubmission[]>;
+  getResult(token: string): Promise<ProviderResult>;
 };
+
+export type ProviderResult =
+  | { state: "pending" }
+  | {
+      state: "completed";
+      statusId: number;
+      passed: boolean;
+      actual: string | null;
+      error: string | null;
+    };
 
 type Judge0Options = {
   endpoint: string;
@@ -17,6 +28,13 @@ type Judge0Options = {
 };
 
 type Judge0SubmissionResponse = { token?: unknown };
+type Judge0ResultResponse = {
+  status?: { id?: unknown };
+  stdout?: unknown;
+  stderr?: unknown;
+  compile_output?: unknown;
+  message?: unknown;
+};
 
 const PYTHON_LANGUAGE_ID = 71;
 const DEFAULT_TIMEOUT_MS = 5_000;
@@ -30,6 +48,40 @@ export function createJudge0Provider({
   const baseUrl = endpoint.replace(/\/$/, "");
 
   return {
+    async getResult(token) {
+      if (!/^[a-zA-Z0-9-]+$/.test(token)) throw new Error("Invalid provider token");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        const response = await fetchImpl(
+          `${baseUrl}/submissions/${encodeURIComponent(token)}?base64_encoded=false`,
+          { headers: { "X-Auth-Token": apiKey }, signal: controller.signal },
+        );
+        if (!response.ok) throw new Error(`Execution provider returned ${response.status}`);
+
+        const body = (await response.json()) as Judge0ResultResponse;
+        const statusId = body.status?.id;
+        if (typeof statusId !== "number" || !Number.isInteger(statusId) || statusId < 1)
+          throw new Error("Execution provider returned an invalid status");
+        if (statusId <= 2) return { state: "pending" };
+
+        const error = body.stderr ?? body.compile_output ?? body.message;
+        return {
+          state: "completed",
+          statusId,
+          passed: statusId === 3,
+          actual: typeof body.stdout === "string" ? body.stdout : null,
+          error: typeof error === "string" ? error : null,
+        };
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError")
+          throw new Error("Execution provider request timed out");
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
     async submit(request) {
       const submissions: ProviderSubmission[] = [];
 

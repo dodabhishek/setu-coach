@@ -2,6 +2,58 @@ import { describe, expect, it, vi } from "vitest";
 import { createJudge0Provider } from "./provider";
 
 describe("Judge0 execution provider", () => {
+  it("reads pending and completed results with authorization", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ status: { id: 2 } })))
+      .mockImplementationOnce(
+        async () => new Response(JSON.stringify({ status: { id: 3 }, stdout: "ok\n" })),
+      );
+    const provider = createJudge0Provider({
+      endpoint: "https://runner.internal",
+      apiKey: "secret",
+      fetchImpl,
+    });
+
+    await expect(provider.getResult("token-1")).resolves.toEqual({ state: "pending" });
+    await expect(provider.getResult("token-1")).resolves.toEqual({
+      state: "completed",
+      statusId: 3,
+      passed: true,
+      actual: "ok\n",
+      error: null,
+    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://runner.internal/submissions/token-1?base64_encoded=false",
+      expect.objectContaining({ headers: { "X-Auth-Token": "secret" } }),
+    );
+  });
+
+  it("reports failed executions and rejects malformed provider statuses", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockImplementationOnce(
+        async () => new Response(JSON.stringify({ status: { id: 5 }, stderr: "time limit" })),
+      )
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ status: {} })));
+    const provider = createJudge0Provider({
+      endpoint: "https://runner.internal",
+      apiKey: "secret",
+      fetchImpl,
+    });
+
+    await expect(provider.getResult("token-2")).resolves.toEqual({
+      state: "completed",
+      statusId: 5,
+      passed: false,
+      actual: null,
+      error: "time limit",
+    });
+    await expect(provider.getResult("token-2")).rejects.toThrow("invalid status");
+    await expect(provider.getResult("../bad")).rejects.toThrow("Invalid provider token");
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
   it("submits each test case with the private auth header", async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
