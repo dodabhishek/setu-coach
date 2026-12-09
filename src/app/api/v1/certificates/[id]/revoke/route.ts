@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
-import { CertificateStatus, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/authorize";
 import { revokeCertificateSchema } from "@/lib/certificates/validation";
-import { recordAuditEvent } from "@/lib/audit/record";
 
-type RouteContext = { params: Promise<{ id: string }> };
-
-export async function POST(request: Request, context: RouteContext) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  const { id } = await context.params;
   let input: unknown;
   try {
     input = await request.json();
@@ -18,25 +14,41 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
   const parsed = revokeCertificateSchema.safeParse(input);
-  if (!parsed.success)
-    return NextResponse.json({ error: "invalid_revoke_request" }, { status: 400 });
-
-  const updated = await prisma.certificate.updateMany({
-    where: { id, status: CertificateStatus.ISSUED },
-    data: {
-      status: CertificateStatus.REVOKED,
-      revokedAt: new Date(),
-      revokedReason: parsed.data.reason,
-    },
-  });
-  if (updated.count !== 1)
-    return NextResponse.json({ error: "certificate_not_found_or_revoked" }, { status: 404 });
-  await recordAuditEvent({
-    actorId: actor.id,
-    action: "certificate.revoked",
-    entityType: "Certificate",
-    entityId: id,
-    metadata: { reason: parsed.data.reason },
-  });
-  return NextResponse.json({ status: "revoked" });
+  if (!parsed.success) return NextResponse.json({ error: "invalid_reason" }, { status: 400 });
+  const { id } = await context.params;
+  try {
+    await prisma.$transaction(async (tx) => {
+      const certificate = await tx.certificate.findUnique({ where: { id } });
+      if (!certificate) throw new Error("unavailable");
+      const updated = await tx.certificate.updateMany({
+        where: { id, status: "ISSUED" },
+        data: { status: "REVOKED", revokedAt: new Date(), revokedReason: parsed.data.reason },
+      });
+      if (!updated.count) throw new Error("unavailable");
+      await tx.auditEvent.create({
+        data: {
+          actorId: actor.id,
+          action: "certificate.revoked",
+          entityType: "Certificate",
+          entityId: id,
+          metadata: { reason: parsed.data.reason },
+        },
+      });
+      await tx.notification.create({
+        data: {
+          userId: certificate.userId,
+          channel: "IN_APP",
+          eventId: `certificate-revoked:${id}`,
+          title: "Certificate revoked",
+          body: "Your certificate has been revoked. Contact your coach for more information.",
+        },
+      });
+    });
+    return NextResponse.json({ status: "revoked" });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "revocation_failed" },
+      { status: error instanceof Error && error.message === "unavailable" ? 404 : 503 },
+    );
+  }
 }

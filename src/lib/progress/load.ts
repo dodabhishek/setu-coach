@@ -1,10 +1,15 @@
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { calculateMetrics } from "./metrics";
 import { calculateScorecard } from "./scorecard";
 import { evaluateCompletion } from "@/lib/certificates/completion";
 
-export async function loadLearnerProgress(cohortId: string, userId: string) {
-  const cohort = await prisma.cohort.findUnique({
+export async function loadLearnerProgress(
+  cohortId: string,
+  userId: string,
+  client: Prisma.TransactionClient = prisma,
+) {
+  const cohort = await client.cohort.findUnique({
     where: { id: cohortId },
     include: {
       scorecardConfig: true,
@@ -15,13 +20,13 @@ export async function loadLearnerProgress(cohortId: string, userId: string) {
   });
   if (!cohort) return null;
   const [attendance, progress, submissions] = await Promise.all([
-    prisma.attendanceRecord.findMany({
+    client.attendanceRecord.findMany({
       where: { session: { cohortId, status: "COMPLETED" }, userId },
       include: { session: { select: { title: true, startsAt: true } } },
       orderBy: { session: { startsAt: "desc" } },
     }),
-    prisma.sessionProgress.findMany({ where: { session: { cohortId }, userId } }),
-    prisma.submission.findMany({
+    client.sessionProgress.findMany({ where: { session: { cohortId }, userId } }),
+    client.submission.findMany({
       where: { assignment: { cohortId, status: "PUBLISHED" }, userId, mode: "FINAL" },
       select: { assignmentId: true, score: true },
     }),

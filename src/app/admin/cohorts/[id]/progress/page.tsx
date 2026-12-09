@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { loadLearnerProgress } from "@/lib/progress/load";
 import { ProgressConfig } from "./progress-config";
+import { CertificateControls } from "./certificate-controls";
 
 export const dynamic = "force-dynamic";
 export default async function CohortProgressPage({
@@ -39,6 +40,10 @@ export default async function CohortProgressPage({
     enrollments.slice(0, 20).map(async (enrollment) => ({
       ...enrollment,
       report: await loadLearnerProgress(id, enrollment.userId),
+      certificate: await prisma.certificate.findUnique({
+        where: { userId_cohortId: { userId: enrollment.userId, cohortId: id } },
+        select: { id: true, status: true, verificationId: true },
+      }),
     })),
   );
   return (
@@ -70,10 +75,19 @@ export default async function CohortProgressPage({
         <h2>Active learners</h2>
         {!reports.length && <p>No active learners on this page.</p>}
         {reports.map(
-          ({ userId, user, report }) =>
+          ({ userId, user, report, certificate }) =>
             report && (
               <article key={userId} className="authoring-card">
                 <h3>{user.name}</h3>
+                {actor.role !== "TA" && (
+                  <CertificateControls
+                    cohortId={id}
+                    userId={userId}
+                    eligible={report.eligible}
+                    admin={actor.role === "SUPER_ADMIN"}
+                    certificate={certificate}
+                  />
+                )}
                 <p>{user.email}</p>
                 <p>
                   {report.eligible
