@@ -88,6 +88,15 @@ describe("Judge0 execution provider", () => {
         body: expect.stringContaining('"language_id":71'),
       }),
     );
+    const options = fetchImpl.mock.calls[0][1];
+    expect(JSON.parse(options?.body as string)).toMatchObject({
+      cpu_time_limit: 2,
+      wall_time_limit: 5,
+      memory_limit: 128_000,
+      max_file_size: 64,
+      max_processes_and_or_threads: 16,
+      enable_network: false,
+    });
   });
 
   it("surfaces provider failures without executing code locally", async () => {

@@ -38,6 +38,15 @@ type Judge0ResultResponse = {
 
 const PYTHON_LANGUAGE_ID = 71;
 const DEFAULT_TIMEOUT_MS = 5_000;
+// These limits must also be enforced by the isolated provider deployment.
+const EXECUTION_LIMITS = {
+  cpu_time_limit: 2,
+  wall_time_limit: 5,
+  memory_limit: 128_000,
+  max_file_size: 64,
+  max_processes_and_or_threads: 16,
+  enable_network: false,
+} as const;
 
 export function createJudge0Provider({
   endpoint,
@@ -103,6 +112,7 @@ export function createJudge0Provider({
                 source_code: request.sourceCode,
                 stdin: test.input,
                 expected_output: test.expected,
+                ...EXECUTION_LIMITS,
               }),
               signal: controller.signal,
             },
