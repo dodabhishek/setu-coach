@@ -11,7 +11,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Resource upload/private storage and recording access
 - [ ] Watch progress capture
 - [ ] External coding worker (process, durable claims/tokens/results and recovery implemented; live provider/deployment verification remains)
-- [ ] Final coding submissions, hidden tests and learner result screens
+- [x] Final coding submissions, hidden-test execution, rate/attempt limits, and protected learner result screens (live runner verification tracked above)
 - [x] Learner scorecards/attendance history and paginated coach below-threshold view, with scoring/completion configuration
 - [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)
 - [x] Certificate library, SVG download, and public verification UI

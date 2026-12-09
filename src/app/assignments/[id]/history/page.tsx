@@ -64,6 +64,11 @@ export default async function AttemptHistoryPage({
                 <pre>{submission.code}</pre>
               </details>
             )}
+            {submission.code && (
+              <p>
+                <Link href={`/submissions/${submission.id}`}>View execution results</Link>
+              </p>
+            )}
             <h3>Coach feedback</h3>
             {submission.disputes.map((dispute) => (
               <div key={dispute.id}>
