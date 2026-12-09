@@ -37,10 +37,21 @@ export function CatalogEditor({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!response.ok)
+      if (!response.ok) {
+        const body = (await response.json()) as { error?: string };
+        const messages: Record<string, string> = {
+          course_not_published: "Publish the parent course before publishing this cohort.",
+          capacity_below_enrollment:
+            "Capacity cannot be lower than the active and pending learner count.",
+          catalog_conflict:
+            "The slug is already used or this record changed. Refresh and try again.",
+          forbidden: "Only a super admin can publish, archive, or edit published content.",
+          invalid_transition: "This status change is not available. Refresh and try again.",
+        };
         throw new Error(
-          "Could not save. Check values, capacity, and unique slug; refresh before trying again.",
+          messages[body.error ?? ""] ?? "Could not save. Check the fields and try again.",
         );
+      }
       setMessage("Saved.");
       router.refresh();
     } catch (reason) {
@@ -52,15 +63,29 @@ export function CatalogEditor({
   function edit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const payload: Record<string, unknown> = Object.fromEntries(new FormData(event.currentTarget));
-    if (kind === "cohorts") {
-      payload.capacity = payload.capacity ? Number(payload.capacity) : null;
-      for (const key of ["startDate", "endDate"])
-        payload[key] = new Date(`${payload[key]}Z`).toISOString();
+    try {
+      if (kind === "cohorts") {
+        payload.capacity = payload.capacity ? Number(payload.capacity) : null;
+        for (const key of ["startDate", "endDate"])
+          payload[key] = new Date(`${payload[key]}Z`).toISOString();
+      }
+    } catch {
+      setError("Enter valid start and end dates.");
+      return;
     }
     void save(payload);
   }
   return (
     <div>
+      {!admin && (
+        <p className="muted">
+          {status === "PUBLISHED"
+            ? "Published details are managed by a super admin."
+            : status === "ARCHIVED"
+              ? "Ask a super admin to restore this archived item."
+              : "Save your draft, then ask a super admin to publish it."}
+        </p>
+      )}
       {status !== "ARCHIVED" && (admin || status !== "PUBLISHED") && (
         <details>
           <summary>Edit details</summary>
@@ -88,16 +113,31 @@ export function CatalogEditor({
       {admin && (
         <div className="dashboard-actions">
           {status === "ARCHIVED" ? (
-            <button disabled={busy} onClick={() => save({ status: "DRAFT" })}>
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => save({ status: "DRAFT" })}
+            >
               Restore as draft
             </button>
           ) : (
             <>
-              <button disabled={busy} onClick={() => save({ status: "ARCHIVED" })}>
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => save({ status: "ARCHIVED" })}
+              >
                 Archive
               </button>
               {status !== "PUBLISHED" && (
-                <button disabled={busy} onClick={() => save({ status: "PUBLISHED" })}>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={() => save({ status: "PUBLISHED" })}
+                >
                   Publish
                 </button>
               )}

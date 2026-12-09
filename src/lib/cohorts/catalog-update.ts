@@ -46,6 +46,12 @@ export async function updateCatalog(request: Request, id: string, kind: "course"
   try {
     await prisma.$transaction(
       async (tx) => {
+        if (kind === "cohort" && status.success && status.data.status === "PUBLISHED") {
+          const parent = await tx.course.findUnique({
+            where: { id: "courseId" in current ? current.courseId : "" },
+          });
+          if (!parent || parent.status !== "PUBLISHED") throw new Error("course_not_published");
+        }
         if (kind === "cohort" && !status.success) {
           const parsed = cohortSchema.parse({
             ...(input as object),
@@ -108,11 +114,15 @@ export async function updateCatalog(request: Request, id: string, kind: "course"
     const reason = error instanceof Error ? error.message : "";
     return NextResponse.json(
       {
-        error: ["capacity_below_enrollment", "conflict"].includes(reason)
+        error: ["capacity_below_enrollment", "conflict", "course_not_published"].includes(reason)
           ? reason
           : "update_failed",
       },
-      { status: ["capacity_below_enrollment", "conflict"].includes(reason) ? 409 : 503 },
+      {
+        status: ["capacity_below_enrollment", "conflict", "course_not_published"].includes(reason)
+          ? 409
+          : 503,
+      },
     );
   }
 }

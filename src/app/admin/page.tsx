@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
+import styles from "./catalog.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +33,31 @@ export default async function AdminPage() {
     upcomingSessions,
     cohorts,
   ] = await Promise.all([
-    prisma.course.count(),
-    prisma.cohort.count({ where: { status: { not: "ARCHIVED" } } }),
-    prisma.cohortEnrollment.count({ where: { status: "PENDING" } }),
-    prisma.assignment.count({ where: { status: "PUBLISHED" } }),
-    prisma.learningSession.count({ where: { startsAt: { gte: now }, status: "SCHEDULED" } }),
+    prisma.course.count({ where: { status: { not: "ARCHIVED" } } }),
+    prisma.cohort.count({
+      where: { status: { not: "ARCHIVED" }, course: { status: { not: "ARCHIVED" } } },
+    }),
+    prisma.cohortEnrollment.count({
+      where: {
+        status: "PENDING",
+        cohort: { status: { not: "ARCHIVED" }, course: { status: { not: "ARCHIVED" } } },
+      },
+    }),
+    prisma.assignment.count({
+      where: {
+        status: "PUBLISHED",
+        cohort: { status: "PUBLISHED", course: { status: "PUBLISHED" } },
+      },
+    }),
+    prisma.learningSession.count({
+      where: {
+        startsAt: { gte: now },
+        status: "SCHEDULED",
+        cohort: { status: "PUBLISHED", course: { status: "PUBLISHED" } },
+      },
+    }),
     prisma.cohort.findMany({
-      where: { status: { not: "ARCHIVED" } },
+      where: { status: { not: "ARCHIVED" }, course: { status: { not: "ARCHIVED" } } },
       orderBy: { startDate: "asc" },
       take: 8,
       include: { course: true, _count: { select: { enrollments: true, sessions: true } } },
@@ -46,14 +65,14 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <main className="dashboard-shell">
-      <header className="dashboard-header">
+    <div className={`dashboard-shell ${styles.page}`}>
+      <header className={styles.header}>
         <div>
-          <span className="eyebrow">SetuCoach operations</span>
-          <h1>Keep the cohort moving.</h1>
+          <span className="eyebrow">Teaching workspace</span>
+          <h1>Your academy at a glance.</h1>
           <p>Welcome, {user.name}. Here’s the academy at a glance.</p>
         </div>
-        <div className="dashboard-actions">
+        <div className={styles.quickActions}>
           <Link href="/settings" className="icon-link">
             Settings
           </Link>
@@ -68,12 +87,11 @@ export default async function AdminPage() {
               Manage courses
             </Link>
           )}
-          <Link href="/admin/assignments/new" className="button">
-            Create assignment
-          </Link>
-          <Link href="/dashboard" className="icon-link">
-            Learner view
-          </Link>
+          {user.role !== Role.TA && (
+            <Link href="/admin/assignments/new" className="button">
+              Create assessment
+            </Link>
+          )}
         </div>
       </header>
 
@@ -83,7 +101,7 @@ export default async function AdminPage() {
           <strong>{courseCount}</strong>
         </div>
         <div className="stat-card">
-          <span>Active cohorts</span>
+          <span>Open cohorts</span>
           <strong>{cohortCount}</strong>
         </div>
         <div className="stat-card">
@@ -123,6 +141,6 @@ export default async function AdminPage() {
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
