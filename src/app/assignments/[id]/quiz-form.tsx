@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { learnerDate } from "@/lib/learner-date";
 
 type Question = {
   id: string;
@@ -13,7 +15,10 @@ type Assignment = {
   title: string;
   type: string;
   dueAt: string | null;
-  quiz?: { timeLimitSec: number | null; questions: Question[] } | null;
+  attemptsUsed: number;
+  maxAttempts: number | null;
+  timezone: string;
+  quiz?: { timeLimitSec: number | null; feedbackAt: string | null; questions: Question[] } | null;
 };
 
 type SubmissionResult = {
@@ -32,10 +37,16 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/v1/assignments/${assignmentId}`)
+    setLoading(true);
+    setAssignment(null);
+    setError(null);
+    setAnswers({});
+    setResult(null);
+    fetch(`/api/v1/assignments/${assignmentId}`, { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok)
           throw new Error(
@@ -59,7 +70,7 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
     return () => {
       cancelled = true;
     };
-  }, [assignmentId]);
+  }, [assignmentId, reload]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,7 +92,13 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
         throw new Error(
           data.error === "quiz_closed"
             ? "This quiz is closed."
-            : "We could not submit your answers.",
+            : data.error === "attempt_limit_reached"
+              ? "You have used all available attempts."
+              : data.error === "submission_conflict"
+                ? "Another submission was processed. Check your attempt history before trying again."
+                : data.error === "invalid_submission"
+                  ? "Answer every question using one of the available options."
+                  : "We could not submit your answers.",
         );
       setResult(data);
     } catch (reason: unknown) {
@@ -92,8 +109,21 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
   }
 
   if (loading) return <p>Loading assessment…</p>;
-  if (error && !assignment) return <p className="form-error">{error}</p>;
+  if (error && !assignment)
+    return (
+      <div>
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+        <button className="button" onClick={() => setReload((value) => value + 1)}>
+          Try again
+        </button>
+      </div>
+    );
   if (!assignment?.quiz) return <p className="form-error">This assignment is not a quiz.</p>;
+  const closed = Boolean(assignment.dueAt && new Date(assignment.dueAt) <= new Date());
+  const exhausted =
+    assignment.maxAttempts !== null && assignment.attemptsUsed >= assignment.maxAttempts;
 
   return (
     <>
@@ -103,14 +133,30 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
           <p>
             {assignment.quiz.questions.length} questions
             {assignment.quiz.timeLimitSec
-              ? ` · ${Math.ceil(assignment.quiz.timeLimitSec / 60)} minute limit`
+              ? ` · Suggested duration: ${Math.ceil(assignment.quiz.timeLimitSec / 60)} minutes`
               : ""}
           </p>
         </div>
         {assignment.dueAt && (
-          <span className="muted">Due {new Date(assignment.dueAt).toLocaleDateString()}</span>
+          <span className="muted">
+            Due {learnerDate(new Date(assignment.dueAt), assignment.timezone)} (
+            {assignment.timezone})
+          </span>
         )}
       </div>
+      <p>
+        {assignment.attemptsUsed} final attempts
+        {assignment.maxAttempts !== null
+          ? ` of ${assignment.maxAttempts}`
+          : " · Unlimited attempts"}
+      </p>
+      {(closed || exhausted) && (
+        <p role="status">
+          {closed
+            ? "The deadline has passed. You can review your attempts below."
+            : "All attempts have been used. You can review your results below."}
+        </p>
+      )}
 
       {result ? (
         <div className="quiz-result">
@@ -119,6 +165,9 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
           <p>
             You answered {result.correct} of {result.total} questions correctly.
           </p>
+          <button className="button" onClick={() => setReload((value) => value + 1)}>
+            Refresh attempt availability
+          </button>
           {result.feedback?.length ? (
             <div className="quiz-feedback">
               {result.feedback.map((item) => (
@@ -128,7 +177,11 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
               ))}
             </div>
           ) : (
-            <p>Answer feedback will be available after the release time.</p>
+            <p>
+              {assignment.quiz.feedbackAt
+                ? `Answer feedback releases ${learnerDate(new Date(assignment.quiz.feedbackAt), assignment.timezone)} (${assignment.timezone}).`
+                : "Your coach has not scheduled answer feedback yet."}
+            </p>
           )}
         </div>
       ) : (
@@ -136,7 +189,11 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
           {assignment.quiz.questions.map((question, index) => {
             const options = Array.isArray(question.options) ? question.options : [];
             return (
-              <fieldset className="quiz-question" key={question.id}>
+              <fieldset
+                className="quiz-question"
+                key={question.id}
+                disabled={closed || exhausted || submitting}
+              >
                 <legend>
                   {index + 1}. {question.prompt}
                 </legend>
@@ -156,12 +213,23 @@ export function QuizForm({ assignmentId }: QuizFormProps) {
               </fieldset>
             );
           })}
-          {error && <p className="form-error">{error}</p>}
-          <button className="button" disabled={submitting} type="submit">
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            className="button"
+            disabled={submitting || closed || exhausted || !assignment.quiz.questions.length}
+            type="submit"
+          >
             {submitting ? "Submitting…" : "Submit quiz"}
           </button>
         </form>
       )}
+      <p>
+        <Link href={`/assignments/${assignmentId}/history`}>View saved attempts & feedback →</Link>
+      </p>
     </>
   );
 }

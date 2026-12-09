@@ -80,17 +80,4 @@ export const enrollmentLabels = {
   WITHDRAWN: "Withdrawn",
 } as const;
 
-export function learnerDate(date: Date, timezone: string) {
-  // Profiles are validated on write; also tolerate historical invalid timezone values.
-  let zone = timezone;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: zone });
-  } catch {
-    zone = "UTC";
-  }
-  return new Intl.DateTimeFormat("en-IN", {
-    timeZone: zone,
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
+export { learnerDate } from "@/lib/learner-date";

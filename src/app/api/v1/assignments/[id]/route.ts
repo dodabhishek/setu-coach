@@ -15,6 +15,7 @@ export async function GET(_request: Request, context: RouteContext) {
     include: {
       quiz: { include: { questions: { orderBy: { sortOrder: "asc" } } } },
       coding: { include: { testCases: { orderBy: { sortOrder: "asc" } } } },
+      cohort: { select: { status: true, course: { select: { status: true } } } },
     },
   });
   if (!assignment) return NextResponse.json({ error: "assignment_not_found" }, { status: 404 });
@@ -24,9 +25,24 @@ export async function GET(_request: Request, context: RouteContext) {
   const enrollment = await prisma.cohortEnrollment.findUnique({
     where: { cohortId_userId: { cohortId: assignment.cohortId, userId: user.id } },
   });
-  if (!staff && (assignment.status !== "PUBLISHED" || enrollment?.status !== "ACTIVE")) {
+  if (
+    !staff &&
+    (assignment.status !== "PUBLISHED" ||
+      assignment.cohort.status !== "PUBLISHED" ||
+      assignment.cohort.course.status !== "PUBLISHED" ||
+      enrollment?.status !== "ACTIVE")
+  ) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
+
+  const attemptsUsed = await prisma.submission.count({
+    where: { assignmentId: id, userId: user.id, mode: "FINAL" },
+  });
+  const attemptInfo = {
+    attemptsUsed,
+    maxAttempts: assignment.maxAttempts,
+    timezone: user.timezone,
+  };
 
   if (assignment.type === "CODING" && assignment.coding) {
     return NextResponse.json({
@@ -36,6 +52,7 @@ export async function GET(_request: Request, context: RouteContext) {
         type: assignment.type,
         status: assignment.status,
         dueAt: assignment.dueAt,
+        ...attemptInfo,
         coding: {
           statementMd: assignment.coding.statementMd,
           starterCode: assignment.coding.starterCode,
@@ -59,6 +76,20 @@ export async function GET(_request: Request, context: RouteContext) {
     ...(staff ? { correctIndex: question.correctIndex, explanation: question.explanation } : {}),
   }));
   return NextResponse.json({
-    assignment: { ...assignment, quiz: assignment.quiz ? { ...assignment.quiz, questions } : null },
+    assignment: {
+      id: assignment.id,
+      title: assignment.title,
+      type: assignment.type,
+      status: assignment.status,
+      dueAt: assignment.dueAt,
+      ...attemptInfo,
+      quiz: assignment.quiz
+        ? {
+            timeLimitSec: assignment.quiz.timeLimitSec,
+            feedbackAt: assignment.quiz.feedbackAt,
+            questions,
+          }
+        : null,
+    },
   });
 }

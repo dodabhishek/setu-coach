@@ -195,7 +195,7 @@ export function AuthoringForm({
         <>
           <div className="form-grid">
             <label>
-              Time limit in seconds (optional)
+              Suggested duration in seconds (optional; no enforced timer)
               <input
                 min={1}
                 type="number"
