@@ -54,6 +54,9 @@ export default async function AdminPage() {
           <p>Welcome, {user.name}. Here’s the academy at a glance.</p>
         </div>
         <div className="dashboard-actions">
+          <Link href="/admin/assignments" className="icon-link">
+            Manage assignments
+          </Link>
           <Link href="/admin/cohorts" className="icon-link">
             Manage cohorts
           </Link>
