@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { ExecutionResults } from "./execution-results";
+import { learnerDate } from "@/lib/learner-date";
 
 type TestCase = { id: string; input: string };
 
@@ -9,6 +10,9 @@ type CodingAssignment = {
   id: string;
   title: string;
   dueAt: string | null;
+  attemptsUsed: number;
+  maxAttempts: number | null;
+  timezone: string;
   coding?: {
     statementMd: string;
     starterCode: string;
@@ -28,7 +32,11 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/v1/assignments/${assignmentId}`)
+    setAssignment(null);
+    setError(null);
+    setSubmissionId(null);
+    setStatus("loading");
+    fetch(`/api/v1/assignments/${assignmentId}`, { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok)
           throw new Error(
@@ -91,6 +99,10 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
       }
       setStatus("queued");
       setSubmissionId(data.submissionId ?? null);
+      if (final)
+        setAssignment((current) =>
+          current ? { ...current, attemptsUsed: current.attemptsUsed + 1 } : current,
+        );
     } catch (reason: unknown) {
       setStatus("idle");
       setError(reason instanceof Error ? reason.message : "We could not queue your code.");
@@ -101,6 +113,9 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
   if (error && !assignment) return <p className="form-error">{error}</p>;
   if (!assignment?.coding)
     return <p className="form-error">This assignment is not a coding problem.</p>;
+  const finalClosed =
+    Boolean(assignment.dueAt && new Date(assignment.dueAt) <= new Date()) ||
+    (assignment.maxAttempts !== null && assignment.attemptsUsed >= assignment.maxAttempts);
 
   return (
     <>
@@ -110,7 +125,10 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
           <h1>{assignment.title}</h1>
         </div>
         {assignment.dueAt && (
-          <span className="muted">Due {new Date(assignment.dueAt).toLocaleDateString()}</span>
+          <span className="muted">
+            Due {learnerDate(new Date(assignment.dueAt), assignment.timezone)} (
+            {assignment.timezone})
+          </span>
         )}
       </div>
 
@@ -141,7 +159,22 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
             value={code}
             onChange={(event) => setCode(event.target.value)}
           />
-          {error && <p className="form-error">{error}</p>}
+          <p>
+            {assignment.attemptsUsed} final attempts
+            {assignment.maxAttempts !== null
+              ? ` of ${assignment.maxAttempts}`
+              : " · Unlimited attempts"}
+          </p>
+          {finalClosed && (
+            <p role="status">
+              Final submissions are closed. Visible test runs are still available.
+            </p>
+          )}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           {status === "queued" && (
             <p className="notice">
               Your code is queued for execution. Results will appear here when the worker completes.
@@ -150,7 +183,12 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
           <button className="button" disabled={status === "loading"} type="submit">
             {status === "loading" ? "Queueing…" : "Run visible tests"}
           </button>
-          <button className="button" disabled={status === "loading"} type="submit" value="FINAL">
+          <button
+            className="button"
+            disabled={status === "loading" || finalClosed}
+            type="submit"
+            value="FINAL"
+          >
             Submit final solution
           </button>
           <p>

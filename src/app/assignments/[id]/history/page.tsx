@@ -3,6 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { DisputeForm } from "./dispute-form";
+import { publishedLearning } from "@/lib/assessments/learner";
+import { learnerDate } from "@/lib/dashboard/load";
+import styles from "../../assessments.module.css";
 
 export const dynamic = "force-dynamic";
 export default async function AttemptHistoryPage({
@@ -15,9 +18,29 @@ export default async function AttemptHistoryPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  const assignment = await prisma.assignment.findUnique({
-    where: { id },
-    select: { title: true, cohortId: true, status: true },
+  const assignment = await prisma.assignment.findFirst({
+    where: { id, ...publishedLearning },
+    select: {
+      title: true,
+      cohortId: true,
+      status: true,
+      quiz: {
+        select: {
+          feedbackAt: true,
+          questions: {
+            where: { quiz: { feedbackAt: { lte: new Date() } } },
+            orderBy: { sortOrder: "asc" },
+            select: {
+              id: true,
+              prompt: true,
+              options: true,
+              correctIndex: true,
+              explanation: true,
+            },
+          },
+        },
+      },
+    },
   });
   if (!assignment || assignment.status !== "PUBLISHED") notFound();
   const enrollment = await prisma.cohortEnrollment.findUnique({
@@ -44,7 +67,7 @@ export default async function AttemptHistoryPage({
     },
   });
   return (
-    <main className="dashboard-shell">
+    <div className={`dashboard-shell ${styles.page}`}>
       <Link href={`/assignments/${id}`}>← Assignment</Link>
       <section className="dashboard-section">
         <h1>{assignment.title}: your attempts</h1>
@@ -57,7 +80,26 @@ export default async function AttemptHistoryPage({
             <p>
               {submission.status} · Score: {submission.score?.toString() ?? "Pending"}
             </p>
-            <time>{submission.submittedAt.toISOString()}</time>
+            <time dateTime={submission.submittedAt.toISOString()}>
+              {learnerDate(submission.submittedAt, user.timezone)}
+            </time>
+            {assignment.quiz?.feedbackAt && assignment.quiz.feedbackAt <= new Date() && (
+              <details>
+                <summary>Quiz answers & explanations</summary>
+                {assignment.quiz.questions.map((question) => (
+                  <div key={question.id}>
+                    <h3>{question.prompt}</h3>
+                    <p>
+                      Correct answer:{" "}
+                      {Array.isArray(question.options)
+                        ? String(question.options[question.correctIndex])
+                        : "Unavailable"}
+                    </p>
+                    <p>{question.explanation}</p>
+                  </div>
+                ))}
+              </details>
+            )}
             {submission.code && (
               <details>
                 <summary>Your code</summary>
@@ -99,6 +141,6 @@ export default async function AttemptHistoryPage({
           )}
         </nav>
       </section>
-    </main>
+    </div>
   );
 }

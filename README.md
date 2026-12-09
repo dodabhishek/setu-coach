@@ -56,3 +56,7 @@ Existing demo cohorts, test accounts and their passwords are untouched.
 ## Documentation
 
 Architecture and feature specifications will live under `docs/` and must be updated with behavior changes.
+
+# Assessment verification
+
+With the local development app and PostgreSQL running, use `npm run verify:assessments` to check coach authoring, admin publication, learner attempts, scoring, feedback release, and access rules. The script creates temporary local accounts and archived fixtures, then revokes their sessions and cancels reserved-address email jobs. It refuses production or remote app/database URLs. Quiz durations are suggestions until a server-enforced timer is implemented.

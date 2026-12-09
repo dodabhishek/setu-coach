@@ -6,6 +6,7 @@ describe("getNavigationItems", () => {
     expect(getNavigationItems("STUDENT").map((item) => item.href)).toEqual([
       "/dashboard",
       "/sessions",
+      "/assignments",
       "/progress",
       "/certificates",
       "/notifications",

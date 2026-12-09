@@ -18,6 +18,7 @@
     "db:generate": "prisma generate",
     "db:seed:demo": "tsx scripts/seed-demo-dashboard.ts",
     "verify:catalog": "tsx scripts/verify-catalog-flow.ts",
+    "verify:assessments": "tsx scripts/verify-assessment-flow.ts",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev"
   },

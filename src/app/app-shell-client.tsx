@@ -25,7 +25,7 @@ function getGroups(items: NavigationItem[], role: NavigationRole): NavGroup[] {
   const select = (...hrefs: string[]) => items.filter((item) => hrefs.includes(item.href));
   if (role === "STUDENT") {
     return [
-      { id: "learning", label: "Learn", items: select("/dashboard", "/sessions") },
+      { id: "learning", label: "Learn", items: select("/dashboard", "/sessions", "/assignments") },
       { id: "achievements", label: "Achievements", items: select("/progress", "/certificates") },
       { id: "account", label: "Stay connected", items: select("/notifications", "/settings") },
     ];

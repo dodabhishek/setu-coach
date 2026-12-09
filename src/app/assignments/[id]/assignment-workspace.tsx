@@ -9,10 +9,13 @@ type AssignmentWorkspaceProps = { assignmentId: string };
 export function AssignmentWorkspace({ assignmentId }: AssignmentWorkspaceProps) {
   const [type, setType] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/v1/assignments/${assignmentId}`)
+    setType(null);
+    setError(null);
+    fetch(`/api/v1/assignments/${assignmentId}`, { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("This assignment is unavailable.");
         return (await response.json()) as { assignment: { type: string } };
@@ -28,9 +31,19 @@ export function AssignmentWorkspace({ assignmentId }: AssignmentWorkspaceProps) 
     return () => {
       cancelled = true;
     };
-  }, [assignmentId]);
+  }, [assignmentId, reload]);
 
-  if (error) return <p className="form-error">{error}</p>;
+  if (error)
+    return (
+      <div>
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+        <button className="button" onClick={() => setReload((value) => value + 1)}>
+          Try again
+        </button>
+      </div>
+    );
   if (!type) return <p>Loading assignment…</p>;
   if (type === "QUIZ") return <QuizForm assignmentId={assignmentId} />;
   if (type === "CODING") return <CodingPage assignmentId={assignmentId} />;

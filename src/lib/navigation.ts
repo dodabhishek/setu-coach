@@ -2,6 +2,7 @@ export type NavigationRole = "STUDENT" | "TA" | "COACH" | "SUPER_ADMIN";
 export type NavigationHref =
   | "/dashboard"
   | "/sessions"
+  | "/assignments"
   | "/progress"
   | "/certificates"
   | "/notifications"
@@ -21,6 +22,12 @@ export type NavigationItem = {
 const learnerItems: NavigationItem[] = [
   { href: "/dashboard", label: "My learning", description: "Cohorts and upcoming work", icon: "▤" },
   { href: "/sessions", label: "Live classes", description: "Schedule and recordings", icon: "◷" },
+  {
+    href: "/assignments",
+    label: "Assessments",
+    description: "Practice, attempts and feedback",
+    icon: "✓",
+  },
   {
     href: "/progress",
     label: "Learning progress",

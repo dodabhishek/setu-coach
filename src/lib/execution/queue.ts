@@ -3,6 +3,7 @@ import { Prisma, SubmissionMode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
 import { runCodeSchema } from "@/lib/assessments/coding-validation";
+import { publishedLearning } from "@/lib/assessments/learner";
 
 export async function queueCoding(request: Request, assignmentId: string, mode: SubmissionMode) {
   const user = await getCurrentUser();
@@ -20,7 +21,12 @@ export async function queueCoding(request: Request, assignmentId: string, mode: 
     const submission = await prisma.$transaction(
       async (tx) => {
         const assignment = await tx.assignment.findFirst({
-          where: { id: assignmentId, type: "CODING", status: "PUBLISHED", coding: { isNot: null } },
+          where: {
+            id: assignmentId,
+            type: "CODING",
+            ...publishedLearning,
+            coding: { isNot: null },
+          },
           select: { id: true, cohortId: true, dueAt: true, maxAttempts: true },
         });
         if (!assignment) throw new Error("coding_assignment_unavailable");
