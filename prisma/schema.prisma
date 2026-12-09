@@ -214,6 +214,7 @@ model LearningSession {
   endsAt         DateTime
   meetUrl        String?
   videoAssetId   String?
+  videoDurationSec Int?
   summaryMd      String?
   status         SessionStatus @default(DRAFT)
   createdAt      DateTime      @default(now())
@@ -245,6 +246,8 @@ model Resource {
   storageKey String
   mimeType  String
   byteSize  Int
+  status String @default("QUARANTINED")
+  durationSec Int?
   createdAt DateTime        @default(now())
   session   LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }

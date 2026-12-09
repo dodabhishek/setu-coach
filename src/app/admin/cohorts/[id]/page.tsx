@@ -7,6 +7,7 @@ import { EnrollmentRoster } from "./enrollment-roster";
 import { SessionActions } from "./session-actions";
 import { CatalogEditor } from "../../catalog-editor";
 import { InviteForm } from "./invite-form";
+import { AssetUpload } from "./asset-upload";
 
 export const dynamic = "force-dynamic";
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
@@ -22,7 +23,10 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
     where: { id },
     include: {
       course: true,
-      sessions: { orderBy: { startsAt: "asc" } },
+      sessions: {
+        orderBy: { startsAt: "asc" },
+        include: { resources: { select: { id: true, name: true, status: true } } },
+      },
       _count: { select: { enrollments: true } },
       enrollments: {
         orderBy: { createdAt: "desc" },
@@ -86,6 +90,18 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
               {user.role !== "TA" && cohort.status !== "ARCHIVED" && (
                 <>
                   <SessionActions cohortId={id} id={session.id} status={session.status} />
+                  <AssetUpload sessionId={session.id} />
+                  {session.resources.map((resource) => (
+                    <p key={resource.id}>
+                      {resource.name} · {resource.status}
+                      {resource.status === "READY" && (
+                        <>
+                          {" "}
+                          · <a href={`/api/v1/assets/${resource.id}/download`}>Download</a>
+                        </>
+                      )}
+                    </p>
+                  ))}
                   {["DRAFT", "SCHEDULED"].includes(session.status) && (
                     <details>
                       <summary>Edit session</summary>
