@@ -32,6 +32,7 @@ export const sessionSchema = z
     endsAt: isoDate,
     meetUrl: z.string().url().optional(),
     summaryMd: z.string().max(50000).optional(),
+    status: z.enum(["DRAFT", "SCHEDULED"]).default("DRAFT"),
   })
   .refine((data) => new Date(data.endsAt) > new Date(data.startsAt), {
     message: "endsAt must be after startsAt",

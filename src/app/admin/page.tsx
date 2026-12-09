@@ -54,6 +54,9 @@ export default async function AdminPage() {
           <p>Welcome, {user.name}. Here’s the academy at a glance.</p>
         </div>
         <div className="dashboard-actions">
+          <Link href="/admin/cohorts" className="icon-link">
+            Manage cohorts
+          </Link>
           {(user.role === Role.SUPER_ADMIN || user.role === Role.COACH) && (
             <Link href="/admin/courses" className="icon-link">
               Manage courses
@@ -98,11 +101,7 @@ export default async function AdminPage() {
         <div className="assignment-list">
           {cohorts.length ? (
             cohorts.map((cohort) => (
-              <Link
-                className="assignment-row"
-                href={`/api/v1/cohorts/${cohort.id}`}
-                key={cohort.id}
-              >
+              <Link className="assignment-row" href={`/admin/cohorts/${cohort.id}`} key={cohort.id}>
                 <div>
                   <span className="tag">{cohort.status}</span>
                   <h3>{cohort.name}</h3>

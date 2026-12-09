@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/request";
+import { prisma } from "@/lib/prisma";
+import { SessionForm } from "./session-form";
+
+export const dynamic = "force-dynamic";
+export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser();
+  if (!user || !["SUPER_ADMIN", "COACH", "TA"].includes(user.role))
+    return (
+      <main className="shell">
+        <h1>Access restricted.</h1>
+      </main>
+    );
+  const { id } = await params;
+  const cohort = await prisma.cohort.findUnique({
+    where: { id },
+    include: {
+      course: true,
+      sessions: { orderBy: { startsAt: "asc" } },
+      _count: { select: { enrollments: true } },
+    },
+  });
+  if (!cohort) notFound();
+  return (
+    <main className="dashboard-shell">
+      <Link href="/admin/cohorts">← Cohorts</Link>
+      <section className="dashboard-section">
+        <h1>{cohort.name}</h1>
+        <p>
+          {cohort.course.title} · {cohort.status}
+        </p>
+        <p>
+          {cohort._count.enrollments} enrollments · Capacity: {cohort.capacity ?? "Unlimited"}
+        </p>
+        <h2>Sessions</h2>
+        {!cohort.sessions.length && <p>No sessions yet.</p>}
+        {cohort.sessions.map((session) => (
+          <article className="assignment-row" key={session.id}>
+            <div>
+              <h3>{session.title}</h3>
+              <p>
+                {session.startsAt.toISOString()} · {session.status}
+              </p>
+            </div>
+          </article>
+        ))}
+        {user.role !== "TA" && cohort.status !== "ARCHIVED" && <SessionForm cohortId={id} />}
+      </section>
+    </main>
+  );
+}
