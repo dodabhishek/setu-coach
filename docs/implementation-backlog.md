@@ -10,7 +10,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [x] Learner schedule and session detail pages (recordings/resources tracked separately below)
 - [ ] Resource upload/private storage and recording access
 - [ ] Watch progress capture
-- [ ] External coding worker, durable jobs/tokens, results and safe recovery
+- [ ] External coding worker (process, durable claims/tokens/results and recovery implemented; live provider/deployment verification remains)
 - [ ] Final coding submissions, hidden tests and learner result screens
 - [x] Learner scorecards/attendance history and paginated coach below-threshold view, with scoring/completion configuration
 - [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)

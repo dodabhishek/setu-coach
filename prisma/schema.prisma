@@ -328,6 +328,8 @@ model Submission {
   mode        SubmissionMode   @default(FINAL)
   score       Decimal?         @db.Decimal(5, 2)
   submittedAt DateTime         @default(now())
+  executionClaim String?
+  executionLeaseUntil DateTime?
   assignment  Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
   user        User             @relation(fields: [userId], references: [id], onDelete: Restrict)
   results     TestCaseResult[]
@@ -345,6 +347,10 @@ model TestCaseResult {
   actual       String?
   durationMs   Int?
   error        String?
+  providerToken String?
+  providerStatus Int?
+  dispatchedAt DateTime?
+  completedAt DateTime?
   submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   @@unique([submissionId, testCaseId])
 }
