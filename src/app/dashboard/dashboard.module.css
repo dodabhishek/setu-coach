@@ -158,7 +158,7 @@
   margin-top: 34px;
   scroll-margin-top: 24px;
 }
-.workspace .eyebrow {
+.workspace :global(.eyebrow) {
   display: block;
   margin-bottom: 7px;
 }
@@ -180,7 +180,7 @@
   color: white;
   background: #123b3a;
 }
-.liveCard .card-label {
+.liveCard :global(.card-label) {
   color: #a7e0d2;
 }
 .liveCard h3 {
