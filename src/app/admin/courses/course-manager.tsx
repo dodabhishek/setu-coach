@@ -6,6 +6,7 @@ import { CatalogEditor } from "../catalog-editor";
 import Link from "next/link";
 import { filterCatalog } from "@/lib/cohorts/catalog-filter";
 import styles from "../catalog.module.css";
+import { DetailDialog } from "@/app/detail-dialog";
 
 type Course = {
   id: string;
@@ -139,37 +140,58 @@ export function CourseManager({ courses, canPublish }: { courses: Course[]; canP
           visible.map((course) => (
             <article className={styles.card} key={course.id}>
               <div>
-                <span className={styles.badge}>{course.status.replaceAll("_", " ")}</span>
-                <h3>{course.title}</h3>
-                <p>{course.description || "No description added yet."}</p>
-                <CatalogEditor
-                  kind="courses"
-                  id={course.id}
-                  status={course.status}
-                  admin={canPublish}
-                  fields={[
-                    {
-                      name: "title",
-                      label: "Title",
-                      value: course.title,
-                      required: true,
-                      maxLength: 160,
-                    },
-                    {
-                      name: "slug",
-                      label: "Slug",
-                      value: course.slug,
-                      required: true,
-                      maxLength: 80,
-                    },
-                    {
-                      name: "description",
-                      label: "Description",
-                      value: course.description ?? "",
-                      maxLength: 5000,
-                    },
-                  ]}
-                />
+                <DetailDialog
+                  title={course.title}
+                  trigger={
+                    <>
+                      <span className={styles.badge}>{course.status.replaceAll("_", " ")}</span>
+                      <h3>{course.title}</h3>
+                      <p>{course.description || "No description added yet."}</p>
+                      <span className="detail-card-hint">
+                        View course details <span aria-hidden="true">↗</span>
+                      </span>
+                    </>
+                  }
+                >
+                  <p>
+                    {course._count.cohorts} cohorts · {course.slug}
+                  </p>
+                  <p>{course.description || "No description added yet."}</p>
+                  <CatalogEditor
+                    kind="courses"
+                    id={course.id}
+                    status={course.status}
+                    admin={canPublish}
+                    fields={[
+                      {
+                        name: "title",
+                        label: "Title",
+                        value: course.title,
+                        required: true,
+                        maxLength: 160,
+                      },
+                      {
+                        name: "slug",
+                        label: "Slug",
+                        value: course.slug,
+                        required: true,
+                        maxLength: 80,
+                      },
+                      {
+                        name: "description",
+                        label: "Description",
+                        value: course.description ?? "",
+                        maxLength: 5000,
+                      },
+                    ]}
+                  />
+                  <Link
+                    className="button"
+                    href={`/admin/cohorts?course=${encodeURIComponent(course.id)}`}
+                  >
+                    Manage cohorts →
+                  </Link>
+                </DetailDialog>
                 <div className={styles.cardFooter}>
                   <span>
                     {course._count.cohorts} cohorts · {course.slug}

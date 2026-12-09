@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { learnerSessionStatuses } from "@/lib/cohorts/session-access";
 import { publishedSessionCohort } from "@/lib/cohorts/learner-session";
 import { learnerDate } from "@/lib/learner-date";
+import { DetailDialog } from "@/app/detail-dialog";
 
 export const dynamic = "force-dynamic";
 export default async function SchedulePage() {
@@ -38,19 +39,37 @@ export default async function SchedulePage() {
           <section key={label}>
             <h2>{label}</h2>
             {items.length ? (
-              items.map((session) => (
-                <Link key={session.id} href={`/sessions/${session.id}`} className="assignment-row">
-                  <div>
-                    <h3>{session.title}</h3>
-                    <p>
-                      {session.cohort.name} · {session.status}
-                    </p>
-                    <time dateTime={session.startsAt.toISOString()}>
-                      {learnerDate(session.startsAt, user.timezone)}
-                    </time>
-                  </div>
-                </Link>
-              ))
+              <div className="lms-card-grid">
+                {items.map((session) => (
+                  <article key={session.id} className="lms-list-card">
+                    <DetailDialog
+                      title={session.title}
+                      trigger={
+                        <>
+                          <span className="lms-status">{session.status.toLowerCase()}</span>
+                          <h3>{session.title}</h3>
+                          <p>{session.cohort.name}</p>
+                          <time dateTime={session.startsAt.toISOString()}>
+                            {learnerDate(session.startsAt, user.timezone)}
+                          </time>
+                          <span className="detail-card-hint">View class details ↗</span>
+                        </>
+                      }
+                    >
+                      <p>
+                        {session.cohort.name} · {session.status}
+                      </p>
+                      <p>
+                        {learnerDate(session.startsAt, user.timezone)} –{" "}
+                        {learnerDate(session.endsAt, user.timezone)} ({user.timezone})
+                      </p>
+                      <Link className="button" href={`/sessions/${session.id}`}>
+                        Open class workspace →
+                      </Link>
+                    </DetailDialog>
+                  </article>
+                ))}
+              </div>
             ) : (
               <p>No classes here yet.</p>
             )}

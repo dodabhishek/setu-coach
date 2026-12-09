@@ -82,14 +82,18 @@
   border-radius: 16px;
   padding: 20px;
   background: white;
+  box-shadow: var(--shadow-sm);
   transition:
-    border-color 160ms,
-    box-shadow 160ms;
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms;
 }
 .cohort:hover,
+.cohort:focus-visible,
 .selected {
   border-color: var(--accent);
-  box-shadow: 0 4px 16px rgb(15 118 110 / 9%);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
 }
 .selected {
   background: #f5fcf9;
@@ -315,5 +319,10 @@
   .assessments,
   .empty {
     padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cohort {
+    transition: none;
   }
 }

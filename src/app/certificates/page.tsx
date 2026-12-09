@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
+import { DetailDialog } from "@/app/detail-dialog";
+import { learnerDate } from "@/lib/learner-date";
 
 export const dynamic = "force-dynamic";
 export default async function CertificatesPage() {
@@ -13,38 +15,51 @@ export default async function CertificatesPage() {
     include: { cohort: { select: { name: true, course: { select: { title: true } } } } },
   });
   return (
-    <main className="dashboard-shell">
+    <div className="dashboard-shell">
       <Link href="/dashboard">← Dashboard</Link>
       <section className="dashboard-section">
         <h1>Your certificates</h1>
         {!certificates.length && (
           <p>Your certificates will appear here after your coach issues them.</p>
         )}
-        {certificates.map((certificate) => (
-          <article key={certificate.id} className="assignment-row">
-            <div>
-              <h2>{certificate.cohort.course.title}</h2>
-              <p>
-                {certificate.cohort.name} · {certificate.status}
-              </p>
-              <p>Issued {certificate.issuedAt.toISOString().slice(0, 10)}</p>
-              <Link href={`/certificates/verify/${certificate.verificationId}`}>
-                Verify certificate
-              </Link>
-              {certificate.status === "ISSUED" && (
+        <div className="lms-card-grid">
+          {certificates.map((certificate) => (
+            <article key={certificate.id} className="lms-list-card">
+              <DetailDialog
+                title={certificate.cohort.course.title}
+                trigger={
+                  <>
+                    <span className="lms-status">{certificate.status.toLowerCase()}</span>
+                    <h2>{certificate.cohort.course.title}</h2>
+                    <p>{certificate.cohort.name}</p>
+                    <span className="detail-card-hint">View certificate details ↗</span>
+                  </>
+                }
+              >
                 <p>
-                  <a href={`/api/v1/certificates/${certificate.id}/download`}>
-                    Download certificate (SVG)
-                  </a>
+                  {certificate.cohort.name} · {certificate.status}
                 </p>
-              )}
-              {certificate.status === "REVOKED" && (
-                <p className="notice">This certificate has been revoked.</p>
-              )}
-            </div>
-          </article>
-        ))}
+                <p>
+                  Issued {learnerDate(certificate.issuedAt, user.timezone)} ({user.timezone})
+                </p>
+                <Link href={`/certificates/verify/${certificate.verificationId}`}>
+                  Verify certificate
+                </Link>
+                {certificate.status === "ISSUED" && (
+                  <p>
+                    <a href={`/api/v1/certificates/${certificate.id}/download`}>
+                      Download certificate (SVG)
+                    </a>
+                  </p>
+                )}
+                {certificate.status === "REVOKED" && (
+                  <p className="notice">This certificate has been revoked.</p>
+                )}
+              </DetailDialog>
+            </article>
+          ))}
+        </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/request";
 import { learnerDate } from "@/lib/dashboard/load";
 import { assessmentState, loadLearnerAssessments } from "@/lib/assessments/learner";
 import styles from "./assessments.module.css";
+import { DetailDialog } from "@/app/detail-dialog";
 
 export const dynamic = "force-dynamic";
 
@@ -89,36 +90,53 @@ export default async function AssessmentsPage({
           const latest = item.submissions[0];
           return (
             <article className={styles.card} key={item.id}>
-              <div className={styles.top}>
-                <span className="tag">{item.type === "QUIZ" ? "Quiz" : "Coding"}</span>
-                <span>
-                  {assessmentState(item.dueAt, item.maxAttempts, item._count.submissions, now)}
-                </span>
-              </div>
-              <p>
-                {item.cohort.course.title} · {item.cohort.name}
-              </p>
-              <h2>{item.title}</h2>
-              <p>
-                {item.dueAt
-                  ? `Due ${learnerDate(item.dueAt, user.timezone)}`
-                  : "Self-paced · No deadline"}
-              </p>
-              <p>
-                {item._count.submissions} final attempts
-                {item.maxAttempts !== null ? ` of ${item.maxAttempts}` : " · Unlimited attempts"}
-              </p>
-              <p>
-                {latest
-                  ? `Latest: ${latest.status.toLowerCase().replaceAll("_", " ")}${latest.score !== null ? ` · ${Number(latest.score)}%` : " · Awaiting result"}`
-                  : "You haven’t submitted yet."}
-              </p>
-              <div className={styles.actions}>
-                <Link className="button" href={`/assignments/${item.id}`}>
-                  Open assessment →
-                </Link>
-                <Link href={`/assignments/${item.id}/history`}>Attempts & feedback</Link>
-              </div>
+              <DetailDialog
+                title={item.title}
+                trigger={
+                  <>
+                    <div className={styles.top}>
+                      <span className="tag">{item.type === "QUIZ" ? "Quiz" : "Coding"}</span>
+                      <span>
+                        {assessmentState(
+                          item.dueAt,
+                          item.maxAttempts,
+                          item._count.submissions,
+                          now,
+                        )}
+                      </span>
+                    </div>
+                    <p>
+                      {item.cohort.course.title} · {item.cohort.name}
+                    </p>
+                    <h2>{item.title}</h2>
+                    <span className="detail-card-hint">View assessment details ↗</span>
+                  </>
+                }
+              >
+                <p>
+                  {item.cohort.course.title} · {item.cohort.name}
+                </p>
+                <p>
+                  {item.dueAt
+                    ? `Due ${learnerDate(item.dueAt, user.timezone)} (${user.timezone})`
+                    : "Self-paced · No deadline"}
+                </p>
+                <p>
+                  {item._count.submissions} final attempts
+                  {item.maxAttempts !== null ? ` of ${item.maxAttempts}` : " · Unlimited attempts"}
+                </p>
+                <p>
+                  {latest
+                    ? `Latest: ${latest.status.toLowerCase().replaceAll("_", " ")}${latest.score !== null ? ` · ${Number(latest.score)}%` : " · Awaiting result"}`
+                    : "You haven’t submitted yet."}
+                </p>
+                <div className={styles.actions}>
+                  <Link className="button" href={`/assignments/${item.id}`}>
+                    Open assessment →
+                  </Link>
+                  <Link href={`/assignments/${item.id}/history`}>Attempts & feedback</Link>
+                </div>
+              </DetailDialog>
             </article>
           );
         })}

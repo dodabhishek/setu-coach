@@ -80,6 +80,9 @@ describe("catalog and roster UI permissions", () => {
     expect(html).toContain("Real database course");
     expect(html).toContain("7");
     expect(html).toContain("/admin/cohorts?course=course-1");
+    expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).toContain('class="detail-dialog"');
+    expect(html).toContain("View course details");
   });
   it("applies the course selection to the displayed cohort catalog", () => {
     const cohorts = ["a", "b"].map((id) => ({
@@ -100,6 +103,8 @@ describe("catalog and roster UI permissions", () => {
     expect(html).toContain("Cohort a");
     expect(html).not.toContain("Cohort b");
     expect(html).toContain("2 of 10 places reserved");
+    expect(html).toContain("View cohort details");
+    expect(html).toContain('aria-haspopup="dialog"');
   });
   it("hides learner management actions for a TA", () => {
     const html = renderToStaticMarkup(

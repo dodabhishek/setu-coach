@@ -31,6 +31,14 @@
   border-radius: 8px;
   background: white;
   color: #203532;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.filters input:focus,
+.filters select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(8 126 119 / 10%);
 }
 .grid {
   display: grid;
@@ -45,6 +53,17 @@
   padding: 24px;
   min-width: 0;
   overflow-wrap: anywhere;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+.card:hover,
+.card:focus-within {
+  transform: translateY(-3px);
+  border-color: #9acdc5;
+  box-shadow: var(--shadow-md);
 }
 .card h2 {
   font-size: 1.25rem;
@@ -61,6 +80,13 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .filters input,
+  .filters select {
+    transition: none;
+  }
 }
 .actions {
   margin-top: 24px;
