@@ -6,6 +6,21 @@ type Cohort = { id: string; name: string; course: { title: string } };
 type AssignmentType = "QUIZ" | "CODING";
 type Question = { prompt: string; options: string[]; correctIndex: number; explanation: string };
 type TestCase = { input: string; expected: string; isHidden: boolean };
+export type AssignmentDraft = {
+  id: string;
+  type: AssignmentType;
+  cohortId: string;
+  title: string;
+  dueAt: string | null;
+  maxAttempts: number | null;
+  quiz: { questions: Question[]; timeLimitSec: number | null; feedbackAt: string | null } | null;
+  coding: { statementMd: string; starterCode: string; testCases: TestCase[] } | null;
+};
+function localDate(value: string | null | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
 
 const emptyQuestion = (): Question => ({
   prompt: "",
@@ -20,18 +35,30 @@ function isoDate(value: string) {
   return value ? new Date(value).toISOString() : undefined;
 }
 
-export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
-  const [type, setType] = useState<AssignmentType>("QUIZ");
-  const [cohortId, setCohortId] = useState(cohorts[0]?.id ?? "");
-  const [title, setTitle] = useState("");
-  const [dueAt, setDueAt] = useState("");
-  const [maxAttempts, setMaxAttempts] = useState("");
-  const [questions, setQuestions] = useState<Question[]>([emptyQuestion()]);
-  const [timeLimitSec, setTimeLimitSec] = useState("");
-  const [feedbackAt, setFeedbackAt] = useState("");
-  const [statementMd, setStatementMd] = useState("");
-  const [starterCode, setStarterCode] = useState("# Write your solution here\n");
-  const [testCases, setTestCases] = useState<TestCase[]>([emptyTestCase()]);
+export function AuthoringForm({
+  cohorts,
+  initial,
+}: {
+  cohorts: Cohort[];
+  initial?: AssignmentDraft;
+}) {
+  const [type, setType] = useState<AssignmentType>(initial?.type ?? "QUIZ");
+  const [cohortId, setCohortId] = useState(initial?.cohortId ?? cohorts[0]?.id ?? "");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [dueAt, setDueAt] = useState(localDate(initial?.dueAt));
+  const [maxAttempts, setMaxAttempts] = useState(initial?.maxAttempts?.toString() ?? "");
+  const [questions, setQuestions] = useState<Question[]>(
+    initial?.quiz?.questions ?? [emptyQuestion()],
+  );
+  const [timeLimitSec, setTimeLimitSec] = useState(initial?.quiz?.timeLimitSec?.toString() ?? "");
+  const [feedbackAt, setFeedbackAt] = useState(localDate(initial?.quiz?.feedbackAt));
+  const [statementMd, setStatementMd] = useState(initial?.coding?.statementMd ?? "");
+  const [starterCode, setStarterCode] = useState(
+    initial?.coding?.starterCode ?? "# Write your solution here\n",
+  );
+  const [testCases, setTestCases] = useState<TestCase[]>(
+    initial?.coding?.testCases ?? [emptyTestCase()],
+  );
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -75,9 +102,11 @@ export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
 
     try {
       const response = await fetch(
-        `/api/v1/assignments/${type === "QUIZ" ? "quizzes" : "coding"}`,
+        initial
+          ? `/api/v1/assignments/${initial.id}/edit`
+          : `/api/v1/assignments/${type === "QUIZ" ? "quizzes" : "coding"}`,
         {
-          method: "POST",
+          method: initial ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
@@ -91,7 +120,7 @@ export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
         );
       }
       setCreated(true);
-      setTitle("");
+      if (!initial) setTitle("");
     } catch (reason: unknown) {
       setError(reason instanceof Error ? reason.message : "We could not create the assignment.");
     } finally {
@@ -107,14 +136,23 @@ export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
       <div className="form-grid">
         <label>
           Assignment type
-          <select value={type} onChange={(event) => setType(event.target.value as AssignmentType)}>
+          <select
+            disabled={Boolean(initial)}
+            value={type}
+            onChange={(event) => setType(event.target.value as AssignmentType)}
+          >
             <option value="QUIZ">Quiz</option>
             <option value="CODING">Coding problem</option>
           </select>
         </label>
         <label>
           Cohort
-          <select required value={cohortId} onChange={(event) => setCohortId(event.target.value)}>
+          <select
+            disabled={Boolean(initial)}
+            required
+            value={cohortId}
+            onChange={(event) => setCohortId(event.target.value)}
+          >
             {cohorts.map((cohort) => (
               <option key={cohort.id} value={cohort.id}>
                 {cohort.course.title} · {cohort.name}
@@ -187,6 +225,37 @@ export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
           {questions.map((question, index) => (
             <fieldset className="authoring-card" key={index}>
               <legend>Question {index + 1}</legend>
+              <button
+                type="button"
+                className="text-button"
+                disabled={questions.length === 1}
+                onClick={() =>
+                  setQuestions((current) => current.filter((_, item) => item !== index))
+                }
+              >
+                Remove question
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                disabled={question.options.length >= 6}
+                onClick={() => updateQuestion(index, { options: [...question.options, ""] })}
+              >
+                Add option
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                disabled={question.options.length <= 2}
+                onClick={() =>
+                  updateQuestion(index, {
+                    options: question.options.slice(0, -1),
+                    correctIndex: Math.min(question.correctIndex, question.options.length - 2),
+                  })
+                }
+              >
+                Remove last option
+              </button>
               <label>
                 Prompt
                 <textarea
@@ -261,6 +330,16 @@ export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
           {testCases.map((testCase, index) => (
             <fieldset className="authoring-card" key={index}>
               <legend>Test case {index + 1}</legend>
+              <button
+                type="button"
+                className="text-button"
+                disabled={testCases.length === 1}
+                onClick={() =>
+                  setTestCases((current) => current.filter((_, item) => item !== index))
+                }
+              >
+                Remove test case
+              </button>
               <label>
                 Input
                 <textarea
@@ -290,9 +369,13 @@ export function AuthoringForm({ cohorts }: { cohorts: Cohort[] }) {
         </>
       )}
       {error && <p className="form-error">{error}</p>}
-      {created && <p className="success-message">Assignment created as a draft.</p>}
+      {created && (
+        <p className="success-message">
+          {initial ? "Draft updated." : "Assignment created as a draft."}
+        </p>
+      )}
       <button className="button" disabled={saving || cohorts.length === 0} type="submit">
-        {saving ? "Creating…" : "Create draft"}
+        {saving ? "Saving…" : initial ? "Save draft" : "Create draft"}
       </button>
     </form>
   );

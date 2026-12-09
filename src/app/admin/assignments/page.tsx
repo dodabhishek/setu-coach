@@ -31,6 +31,9 @@ export default async function AssignmentsPage() {
           <article className="assignment-row" key={assignment.id}>
             <div>
               <h2>{assignment.title}</h2>
+              {user.role !== "TA" && ["DRAFT", "IN_REVIEW"].includes(assignment.status) && (
+                <Link href={`/admin/assignments/${assignment.id}/edit`}>Edit draft</Link>
+              )}
               <p>
                 {assignment.cohort.name} · {assignment.type} · {assignment.status}
               </p>
