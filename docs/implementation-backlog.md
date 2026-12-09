@@ -16,5 +16,5 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)
 - [x] Certificate library, SVG download, and public verification UI
 - [ ] Grading feedback and disputes
-- [ ] MFA, recovery and account settings
+- [ ] Account management (profile/timezone settings and sign-out UI implemented; MFA/password recovery remain)
 - [ ] Integration/E2E tests and deployment verification
