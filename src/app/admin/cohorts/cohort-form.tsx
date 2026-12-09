@@ -25,8 +25,16 @@ export function CohortForm({ courses }: { courses: { id: string; title: string }
           capacity: data.get("capacity") ? Number(data.get("capacity")) : null,
         }),
       });
-      if (!response.ok)
-        throw new Error("Could not create the cohort. Check the dates, course, and capacity.");
+      if (!response.ok) {
+        const body = (await response.json()) as { error?: string };
+        throw new Error(
+          body.error === "course_unavailable"
+            ? "This course is unavailable. Refresh and choose an available course."
+            : response.status === 409
+              ? "The catalog changed. Refresh before trying again."
+              : "Could not create the cohort. Check that the end date follows the start and capacity is positive.",
+        );
+      }
       const body = (await response.json()) as { cohort: { id: string } };
       router.push(`/admin/cohorts/${body.cohort.id}`);
       router.refresh();
@@ -39,7 +47,7 @@ export function CohortForm({ courses }: { courses: { id: string; title: string }
   return (
     <form className="authoring-form" onSubmit={submit}>
       <h2>Create a cohort</h2>
-      {!courses.length && <p>Create a course first.</p>}
+      {!courses.length && <p>Create an available course in the course catalog first.</p>}
       <label>
         Course
         <select name="courseId" required>

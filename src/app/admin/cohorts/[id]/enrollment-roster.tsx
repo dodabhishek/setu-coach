@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { EnrollmentStatus } from "@prisma/client";
 import { canChangeEnrollment } from "@/lib/enrollment/transitions";
+import { filterCatalog } from "@/lib/cohorts/catalog-filter";
+import styles from "../../catalog.module.css";
 
 type Enrollment = { id: string; status: EnrollmentStatus; user: { name: string; email: string } };
 
@@ -20,6 +22,14 @@ export function EnrollmentRoster({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("ALL");
+  const visible = filterCatalog(
+    enrollments,
+    query,
+    status,
+    (item) => `${item.user.name} ${item.user.email}`,
+  );
   async function change(id: string, status: EnrollmentStatus) {
     setBusy(true);
     setError("");
@@ -49,6 +59,32 @@ export function EnrollmentRoster({
   return (
     <section>
       <h2>Learners</h2>
+      <div className={styles.toolbar}>
+        <label>
+          Find a learner
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Name or email"
+          />
+        </label>
+        <label>
+          Enrollment status
+          <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            {["ALL", "PENDING", "ACTIVE", "WAITLISTED", "SUSPENDED", "WITHDRAWN", "COMPLETED"].map(
+              (value) => (
+                <option value={value} key={value}>
+                  {value === "ALL" ? "All enrollments" : value}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+        <span role="status">
+          {visible.length} of {enrollments.length} learners
+        </span>
+      </div>
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -56,7 +92,8 @@ export function EnrollmentRoster({
       )}
       {message && <p role="status">{message}</p>}
       {!enrollments.length && <p>No learners enrolled yet.</p>}
-      {enrollments.map((enrollment) => (
+      {enrollments.length > 0 && !visible.length && <p>No learners match your filters.</p>}
+      {visible.map((enrollment) => (
         <article key={enrollment.id} className="assignment-row">
           <div>
             <h3>{enrollment.user.name}</h3>

@@ -34,6 +34,20 @@ Unpublished courses/cohorts are hidden, and unknown or unowned cohort IDs return
 
 ## Engineering workflow
 
+### Verify teacher catalog and enrollment flows locally
+
+Run one development server with the local database schema applied. For temporary staff test
+identities to log in, enable `DISABLE_MFA_FOR_TESTING="true"` in your local `.env` (development only).
+Then run `npm run verify:catalog`. Optionally set `CATALOG_TEST_URL` to your local server address.
+
+The check creates temporary coach, TA, super-admin and student identities with generated passwords.
+It verifies draft creation/editing, publication permissions and parent-course publication, duplicate
+slugs, invalid dates, capacity/waitlisting, learner approvals/suspension, archive/restore, stored
+catalog page data and audit records. It refuses remote app/database hosts and production mode.
+Finally it disables its identities, revokes their sessions, archives its test catalog records and
+cancels its invitation outbox jobs. Audit history is retained; archived records use a QA prefix.
+Existing demo cohorts, test accounts and their passwords are untouched.
+
 - Branches: `feature/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>`.
 - Commits: Conventional Commits, e.g. `feat(auth): enforce one active session (#12)`.
 - Every pull request links a GitHub Issue and includes tests, security impact, migration impact, and rollback notes.

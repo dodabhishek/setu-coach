@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
 import { CourseManager } from "./course-manager";
+import styles from "../catalog.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +28,16 @@ export default async function CoursesPage() {
     },
   });
   return (
-    <main className="dashboard-shell">
-      <Link href="/admin">← Back to operations</Link>
-      <section className="dashboard-section authoring-page">
-        <h1>Courses</h1>
+    <div className={`dashboard-shell ${styles.page}`}>
+      <header className={styles.header}>
+        <Link href="/admin">← Teaching dashboard</Link>
+        <span className="eyebrow">Learning management</span>
+        <h1>Course catalog</h1>
+        <p>Create learning content, organize cohorts, and prepare courses for publication.</p>
+      </header>
+      <section aria-label="Course management">
         <CourseManager courses={courses} canPublish={user.role === "SUPER_ADMIN"} />
       </section>
-    </main>
+    </div>
   );
 }
