@@ -16,6 +16,22 @@ through GitHub Issues using short-lived branches and pull requests.
 4. Run `npm run db:generate` and `npm run db:validate`.
 5. Start the app with `npm run dev`.
 
+## Demo learner dashboard
+
+After applying the Prisma schema to a local PostgreSQL database and creating the local test student,
+run `npm run db:seed:demo`. This explicitly adds five demo courses/cohorts and enrolls that test
+student in three active cohorts, one pending cohort and one waitlisted cohort. It also adds real
+scheduled/completed sessions, quizzes, attendance and review records for testing. Existing demo
+records are preserved on repeated runs. The seed refuses remote databases and production mode.
+
+Sign in as the test student and open `/dashboard`. Select a cohort card to change the workspace.
+Active cohorts show stored class/assessment/scorecard data; other enrollment states show their
+status with content locked. The 50% demo scorecard is a weighted score, not a completion percentage:
+attendance and review are 100%, while quiz and coding scores are initially zero.
+
+Demo records live in PostgreSQL, not the UI. New learners with no enrollment see an empty state.
+Unpublished courses/cohorts are hidden, and unknown or unowned cohort IDs return 404.
+
 ## Engineering workflow
 
 - Branches: `feature/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>`.
