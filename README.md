@@ -60,3 +60,7 @@ Architecture and feature specifications will live under `docs/` and must be upda
 # Assessment verification
 
 With the local development app and PostgreSQL running, use `npm run verify:assessments` to check coach authoring, admin publication, learner attempts, scoring, feedback release, and access rules. The script creates temporary local accounts and archived fixtures, then revokes their sessions and cancels reserved-address email jobs. It refuses production or remote app/database URLs. Quiz durations are suggestions until a server-enforced timer is implemented.
+
+# Session progress verification
+
+With the local development app and PostgreSQL running, use `npm run verify:sessions` to check class schedule, recording progress, scorecard updates and access after suspension. The script creates temporary local accounts and archived fixtures, and refuses production or remote URLs. It uses a ready database fixture; actual video upload, scanning and playback require configured storage and scanner services.

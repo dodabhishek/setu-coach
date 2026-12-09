@@ -3,16 +3,20 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { canViewSession, safeMeetingUrl } from "@/lib/cohorts/session-access";
+import { publishedSessionCohort } from "@/lib/cohorts/learner-session";
+import { learnerDate } from "@/lib/learner-date";
+import { RecordingPlayer } from "./recording-player";
 
 export const dynamic = "force-dynamic";
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.role !== "STUDENT") redirect("/admin/cohorts");
   const { id } = await params;
   const session = await prisma.learningSession.findUnique({
     where: { id },
     include: {
-      cohort: { select: { name: true } },
+      cohort: { select: { name: true, status: true, course: { select: { status: true } } } },
       resources: {
         where: { status: "READY" },
         select: { id: true, name: true, mimeType: true, storageKey: true },
@@ -23,10 +27,15 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const enrollment = await prisma.cohortEnrollment.findUnique({
     where: { cohortId_userId: { cohortId: session.cohortId, userId: user.id } },
   });
-  if (!canViewSession(session.status, enrollment?.status)) notFound();
+  if (
+    !canViewSession(session.status, enrollment?.status) ||
+    session.cohort.status !== "PUBLISHED" ||
+    session.cohort.course.status !== "PUBLISHED"
+  )
+    notFound();
   const meetUrl = safeMeetingUrl(session.meetUrl);
   return (
-    <main className="dashboard-shell">
+    <div className="dashboard-shell">
       <Link href="/sessions">← All classes</Link>
       <section className="dashboard-section">
         <h1>{session.title}</h1>
@@ -34,7 +43,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           {session.cohort.name} · {session.status}
         </p>
         <p>
-          {session.startsAt.toISOString()} – {session.endsAt.toISOString()} (UTC)
+          {learnerDate(session.startsAt, user.timezone)} –{" "}
+          {learnerDate(session.endsAt, user.timezone)} ({user.timezone})
         </p>
         {meetUrl && ["SCHEDULED", "LIVE"].includes(session.status) && (
           <a className="button" href={meetUrl} rel="noopener noreferrer" target="_blank">
@@ -51,12 +61,15 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           .map((resource) => (
             <section key={resource.id}>
               <h2>Class recording</h2>
-              <video
-                controls
-                preload="metadata"
-                style={{ width: "100%" }}
-                src={`/api/v1/assets/${resource.id}/download`}
-              />
+              {session.status === "COMPLETED" && session.videoDurationSec ? (
+                <RecordingPlayer
+                  sessionId={session.id}
+                  resourceId={resource.id}
+                  durationSec={session.videoDurationSec}
+                />
+              ) : (
+                <p>The recording will be ready after this class is complete.</p>
+              )}
             </section>
           ))}
         <h2>Resources</h2>
@@ -72,6 +85,6 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           {session.summaryMd || "Notes will appear here when your coach adds them."}
         </p>
       </section>
-    </main>
+    </div>
   );
 }

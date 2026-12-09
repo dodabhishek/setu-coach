@@ -3,15 +3,21 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { learnerSessionStatuses } from "@/lib/cohorts/session-access";
+import { publishedSessionCohort } from "@/lib/cohorts/learner-session";
+import { learnerDate } from "@/lib/learner-date";
 
 export const dynamic = "force-dynamic";
 export default async function SchedulePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.role !== "STUDENT") redirect("/admin/cohorts");
   const sessions = await prisma.learningSession.findMany({
     where: {
       status: { in: learnerSessionStatuses },
-      cohort: { enrollments: { some: { userId: user.id, status: "ACTIVE" } } },
+      cohort: {
+        ...publishedSessionCohort,
+        enrollments: { some: { userId: user.id, status: "ACTIVE" } },
+      },
     },
     orderBy: { startsAt: "asc" },
     include: { cohort: { select: { name: true } } },
@@ -20,11 +26,11 @@ export default async function SchedulePage() {
   const upcoming = sessions.filter((session) => session.endsAt >= now);
   const past = sessions.filter((session) => session.endsAt < now);
   return (
-    <main className="dashboard-shell">
+    <div className="dashboard-shell">
       <Link href="/dashboard">← Dashboard</Link>
       <section className="dashboard-section">
         <h1>Your classes</h1>
-        <p>Times are shown in UTC.</p>
+        <p>Times shown in {user.timezone}.</p>
         {[
           { label: "Upcoming classes", items: upcoming },
           { label: "Past classes", items: past },
@@ -40,7 +46,7 @@ export default async function SchedulePage() {
                       {session.cohort.name} · {session.status}
                     </p>
                     <time dateTime={session.startsAt.toISOString()}>
-                      {session.startsAt.toISOString().replace("T", " ").slice(0, 16)} UTC
+                      {learnerDate(session.startsAt, user.timezone)}
                     </time>
                   </div>
                 </Link>
@@ -51,6 +57,6 @@ export default async function SchedulePage() {
           </section>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

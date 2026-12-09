@@ -19,6 +19,7 @@
     "db:seed:demo": "tsx scripts/seed-demo-dashboard.ts",
     "verify:catalog": "tsx scripts/verify-catalog-flow.ts",
     "verify:assessments": "tsx scripts/verify-assessment-flow.ts",
+    "verify:sessions": "tsx scripts/verify-session-progress.ts",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev"
   },

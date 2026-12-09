@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { assetDownload } from "@/lib/storage/assets";
 import { learnerSessionStatuses } from "@/lib/cohorts/session-access";
+import { publishedSessionCohort } from "@/lib/cohorts/learner-session";
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -15,7 +16,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         ? {
             session: {
               status: { in: learnerSessionStatuses },
-              cohort: { enrollments: { some: { userId: user.id, status: "ACTIVE" } } },
+              cohort: {
+                ...publishedSessionCohort,
+                enrollments: { some: { userId: user.id, status: "ACTIVE" } },
+              },
             },
           }
         : {}),
