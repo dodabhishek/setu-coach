@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { SessionForm } from "./session-form";
 import { EnrollmentRoster } from "./enrollment-roster";
 import { SessionActions } from "./session-actions";
+import { CatalogEditor } from "../../catalog-editor";
 
 export const dynamic = "force-dynamic";
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,6 +35,37 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
       <Link href="/admin/cohorts">← Cohorts</Link>
       <section className="dashboard-section">
         <h1>{cohort.name}</h1>
+        {user.role !== "TA" && (
+          <CatalogEditor
+            kind="cohorts"
+            id={id}
+            status={cohort.status}
+            admin={user.role === "SUPER_ADMIN"}
+            fields={[
+              { name: "name", label: "Name", value: cohort.name, required: true, maxLength: 160 },
+              {
+                name: "startDate",
+                label: "Start (UTC)",
+                value: cohort.startDate.toISOString().slice(0, 16),
+                type: "datetime-local",
+                required: true,
+              },
+              {
+                name: "endDate",
+                label: "End (UTC)",
+                value: cohort.endDate.toISOString().slice(0, 16),
+                type: "datetime-local",
+                required: true,
+              },
+              {
+                name: "capacity",
+                label: "Capacity (blank for unlimited)",
+                value: cohort.capacity?.toString() ?? "",
+                type: "number",
+              },
+            ]}
+          />
+        )}
         <Link href={`/admin/cohorts/${id}/progress`}>Review learner progress</Link>
         <p>
           {cohort.course.title} · {cohort.status}
