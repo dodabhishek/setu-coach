@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
 import { profileSchema } from "@/lib/auth/validation";
+import { recordAuditEvent } from "@/lib/audit/record";
 
 export async function PATCH(request: Request) {
   const user = await getCurrentUser();
@@ -20,6 +21,13 @@ export async function PATCH(request: Request) {
   const updated = await prisma.user.update({
     where: { id: user.id },
     data: { name: parsed.data.name, timezone: parsed.data.timezone },
+  });
+  await recordAuditEvent({
+    actorId: user.id,
+    action: "profile.updated",
+    entityType: "User",
+    entityId: user.id,
+    metadata: { fields: ["name", "timezone"] },
   });
 
   return NextResponse.json({
