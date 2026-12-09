@@ -7,7 +7,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Session scheduling (creation with draft/scheduled status implemented; editing and lifecycle remain)
 - [ ] Learner enrollment approvals and management (roster, approval/suspension/withdrawal implemented; manual invitations remain)
 - [ ] Assignment management (list, publishing, and submission review implemented; editing remains)
-- [ ] Learner schedule and session detail pages
+- [x] Learner schedule and session detail pages (recordings/resources tracked separately below)
 - [ ] Resource upload/private storage and recording access
 - [ ] Watch progress capture
 - [ ] External coding worker, durable jobs/tokens, results and safe recovery
