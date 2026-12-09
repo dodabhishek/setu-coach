@@ -156,7 +156,11 @@ export default async function DashboardPage() {
         <div className="assignment-list">
           {assignments.length ? (
             assignments.map((assignment) => (
-              <div className="assignment-row" key={assignment.id}>
+              <Link
+                className="assignment-row"
+                href={`/assignments/${assignment.id}`}
+                key={assignment.id}
+              >
                 <div>
                   <span className="tag">{assignment.type}</span>
                   <h3>{assignment.title}</h3>
@@ -164,7 +168,7 @@ export default async function DashboardPage() {
                 <span className="muted">
                   {assignment.dueAt ? `Due ${assignment.dueAt.toLocaleDateString()}` : "Self-paced"}
                 </span>
-              </div>
+              </Link>
             ))
           ) : (
             <p>No published assignments yet.</p>
