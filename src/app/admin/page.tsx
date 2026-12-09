@@ -54,6 +54,11 @@ export default async function AdminPage() {
           <p>Welcome, {user.name}. Here’s the academy at a glance.</p>
         </div>
         <div className="dashboard-actions">
+          {(user.role === Role.SUPER_ADMIN || user.role === Role.COACH) && (
+            <Link href="/admin/courses" className="icon-link">
+              Manage courses
+            </Link>
+          )}
           <Link href="/admin/assignments/new" className="button">
             Create assignment
           </Link>
