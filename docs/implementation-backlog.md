@@ -6,7 +6,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [x] Cohort management: creation/list/detail/edit/publish/archive/restore
 - [x] Session creation, draft/scheduled editing, and lifecycle controls
 - [ ] Learner enrollment approvals and management (roster, approval/suspension/withdrawal implemented; manual invitations remain)
-- [ ] Assignment management (list, publishing, and submission review implemented; editing remains)
+- [x] Assignment management: list, draft editing, publishing, and submission review
 - [x] Learner schedule and session detail pages (recordings/resources tracked separately below)
 - [ ] Resource upload/private storage and recording access
 - [ ] Watch progress capture
