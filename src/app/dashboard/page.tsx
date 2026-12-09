@@ -88,6 +88,9 @@ export default async function DashboardPage() {
           <p>{enrollment.cohort.name} · Keep your next small step moving.</p>
         </div>
         <div className="dashboard-actions">
+          <Link href="/certificates" className="icon-link">
+            Certificates
+          </Link>
           <Link href="/sessions" className="icon-link">
             All classes
           </Link>

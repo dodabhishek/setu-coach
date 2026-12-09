@@ -14,7 +14,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Final coding submissions, hidden tests and learner result screens
 - [ ] Scorecards, attendance history and at-risk learner views
 - [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)
-- [ ] Certificate view/download and public verification UI
+- [x] Certificate library, SVG download, and public verification UI
 - [ ] Grading feedback and disputes
 - [ ] MFA, recovery and account settings
 - [ ] Integration/E2E tests and deployment verification
