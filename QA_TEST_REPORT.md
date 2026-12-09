@@ -1,7 +1,7 @@
 # QA test report
 
 Date: 2026-12-09  
-Branch: `feature/48-frontend-modernization`
+Final branch: `main` (merged from `feature/48-frontend-modernization`)
 
 ## Automated checks
 
