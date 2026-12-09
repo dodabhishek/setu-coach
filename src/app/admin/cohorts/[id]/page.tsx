@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { SessionForm } from "./session-form";
 import { EnrollmentRoster } from "./enrollment-roster";
+import { SessionActions } from "./session-actions";
 
 export const dynamic = "force-dynamic";
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
@@ -48,6 +49,27 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
               <p>
                 {session.startsAt.toISOString()} · {session.status}
               </p>
+              {user.role !== "TA" && cohort.status !== "ARCHIVED" && (
+                <>
+                  <SessionActions cohortId={id} id={session.id} status={session.status} />
+                  {["DRAFT", "SCHEDULED"].includes(session.status) && (
+                    <details>
+                      <summary>Edit session</summary>
+                      <SessionForm
+                        cohortId={id}
+                        session={{
+                          id: session.id,
+                          title: session.title,
+                          startsAt: session.startsAt.toISOString(),
+                          endsAt: session.endsAt.toISOString(),
+                          meetUrl: session.meetUrl,
+                          summaryMd: session.summaryMd,
+                        }}
+                      />
+                    </details>
+                  )}
+                </>
+              )}
             </div>
           </article>
         ))}
