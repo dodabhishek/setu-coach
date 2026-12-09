@@ -68,6 +68,11 @@ enum NotificationChannel {
   EMAIL
 }
 
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
 model User {
   id              String              @id @default(cuid())
   email           String              @unique
@@ -87,6 +92,7 @@ model User {
   submissions     Submission[]
   notifications   Notification[]
   notificationPreference NotificationPreference?
+  certificates     Certificate[]
   feedback        GradeFeedback[]
   disputes        GradeDispute[]
   sessionProgress SessionProgress[]
@@ -142,6 +148,8 @@ model Cohort {
   sessions    LearningSession[]
   assignments Assignment[]
   scorecardConfig ScorecardConfig?
+  completionConfig CompletionConfig?
+  certificates    Certificate[]
   @@index([courseId, status])
 }
 
@@ -154,6 +162,16 @@ model ScorecardConfig {
   codingWeight     Int     @default(25)
   formulaVersion   Int     @default(1)
   updatedAt        DateTime @updatedAt
+  cohort           Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+}
+
+model CompletionConfig {
+  id              String   @id @default(cuid())
+  cohortId        String   @unique
+  attendanceMinPct Decimal  @default(80) @db.Decimal(5, 2)
+  watchMinPct      Decimal  @default(80) @db.Decimal(5, 2)
+  quizMinPct       Decimal  @default(60) @db.Decimal(5, 2)
+  codingMinPct     Decimal  @default(60) @db.Decimal(5, 2)
   cohort           Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
 }
 
@@ -363,6 +381,21 @@ model NotificationPreference {
   learningRemindersEnabled Boolean  @default(true)
   updatedAt               DateTime @updatedAt
   user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Certificate {
+  id             String            @id @default(cuid())
+  userId         String
+  cohortId       String
+  verificationId String            @unique
+  status         CertificateStatus @default(ISSUED)
+  issuedAt       DateTime          @default(now())
+  revokedAt      DateTime?
+  revokedReason  String?
+  user           User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  cohort         Cohort            @relation(fields: [cohortId], references: [id], onDelete: Restrict)
+  @@unique([userId, cohortId])
+  @@index([cohortId, status])
 }
 
 model WebhookEvent {
