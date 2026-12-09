@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
+import { updateCatalog } from "@/lib/cohorts/catalog-update";
 
 type RouteContext = { params: Promise<{ id: string }> };
+export async function PATCH(request: Request, context: RouteContext) {
+  return updateCatalog(request, (await context.params).id, "cohort");
+}
 
 export async function GET(_request: Request, context: RouteContext) {
   const user = await getCurrentUser();
