@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { QuizForm } from "./quiz-form";
+import { AssignmentWorkspace } from "./assignment-workspace";
 
 type AssignmentPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function AssignmentPage({ params }: AssignmentPageProps) {
+export default async function AssignmentRoute({ params }: AssignmentPageProps) {
   const { id } = await params;
 
   return (
@@ -15,7 +15,7 @@ export default async function AssignmentPage({ params }: AssignmentPageProps) {
       </Link>
       <section className="dashboard-section assignment-page">
         <span className="eyebrow">Assessment workspace</span>
-        <QuizForm assignmentId={id} />
+        <AssignmentWorkspace assignmentId={id} />
       </section>
     </main>
   );
