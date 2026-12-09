@@ -9,7 +9,7 @@ export function DetailDialog({
 }: {
   title: string;
   trigger: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
