@@ -33,6 +33,7 @@ export async function POST(request: Request, context: RouteContext) {
       endsAt: new Date(parsed.data.endsAt),
       meetUrl: parsed.data.meetUrl,
       summaryMd: parsed.data.summaryMd,
+      status: parsed.data.status,
     },
   });
   return NextResponse.json({ session }, { status: 201 });

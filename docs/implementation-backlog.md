@@ -2,9 +2,9 @@
 
 Continue through small PRs; merge after required CI passes. This checklist tracks complete user workflows, including UI and backend. Credentials and deployment choices may require operator input.
 
-- [ ] Course management (list/create/publish UI in progress; editing and archiving remain)
-- [ ] Cohort management and detail screens
-- [ ] Session scheduling and lifecycle management
+- [ ] Course management (list/create/publish shipped in PR #25; editing and archiving remain)
+- [ ] Cohort management (creation/list/detail implemented; editing and lifecycle remain)
+- [ ] Session scheduling (creation with draft/scheduled status implemented; editing and lifecycle remain)
 - [ ] Learner enrollment approvals and management
 - [ ] Assignment list, editing, publishing, and submission review
 - [ ] Learner schedule and session detail pages
