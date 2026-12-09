@@ -1,4 +1,5 @@
 import LoginForm from "./login-form";
+import Link from "next/link";
 
 export default function LoginPage() {
   return (
@@ -8,6 +9,9 @@ export default function LoginPage() {
         <h1>Welcome back.</h1>
         <p>Sign in to continue your cohort journey.</p>
         <LoginForm />
+        <p>
+          <Link href="/reset-password">Set or reset your password</Link>
+        </p>
       </section>
     </main>
   );

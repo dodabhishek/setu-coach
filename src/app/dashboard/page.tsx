@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
+import { loadLearnerProgress } from "@/lib/progress/load";
 
 export const dynamic = "force-dynamic";
-
-function percentage(value: number, total: number) {
-  return total === 0 ? 0 : Math.round((value / total) * 100);
-}
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -48,36 +45,23 @@ export default async function DashboardPage() {
 
   const cohortId = enrollment.cohortId;
   const now = new Date();
-  const [nextSession, sessions, attendance, completedSessions, assignments, unreadNotifications] =
-    await Promise.all([
-      prisma.learningSession.findFirst({
-        where: { cohortId, startsAt: { gte: now }, status: { in: ["SCHEDULED", "LIVE"] } },
-        orderBy: { startsAt: "asc" },
-      }),
-      prisma.learningSession.count({ where: { cohortId } }),
-      prisma.attendanceRecord.findMany({
-        where: { session: { cohortId }, userId: user.id },
-        select: { participationPct: true },
-      }),
-      prisma.sessionProgress.count({
-        where: { session: { cohortId }, userId: user.id, completed: true },
-      }),
-      prisma.assignment.findMany({
-        where: { cohortId, status: "PUBLISHED" },
-        orderBy: { dueAt: "asc" },
-        take: 4,
-        select: { id: true, title: true, type: true, dueAt: true },
-      }),
-      prisma.notification.count({ where: { userId: user.id, channel: "IN_APP", readAt: null } }),
-    ]);
+  const [nextSession, report, assignments, unreadNotifications] = await Promise.all([
+    prisma.learningSession.findFirst({
+      where: { cohortId, startsAt: { gte: now }, status: { in: ["SCHEDULED", "LIVE"] } },
+      orderBy: { startsAt: "asc" },
+    }),
+    loadLearnerProgress(cohortId, user.id),
+    prisma.assignment.findMany({
+      where: { cohortId, status: "PUBLISHED" },
+      orderBy: { dueAt: "asc" },
+      take: 4,
+      select: { id: true, title: true, type: true, dueAt: true },
+    }),
+    prisma.notification.count({ where: { userId: user.id, channel: "IN_APP", readAt: null } }),
+  ]);
 
-  const attendancePct = attendance.length
-    ? Math.round(
-        attendance.reduce((sum, item) => sum + Number(item.participationPct), 0) /
-          attendance.length,
-      )
-    : 0;
-  const watchPct = percentage(completedSessions, sessions);
+  const attendancePct = report?.metrics.attendancePct ?? 0;
+  const watchPct = report?.metrics.watchPct ?? 0;
 
   return (
     <main className="dashboard-shell">
@@ -88,7 +72,19 @@ export default async function DashboardPage() {
           <p>{enrollment.cohort.name} · Keep your next small step moving.</p>
         </div>
         <div className="dashboard-actions">
-          <Link href="/dashboard" className="icon-link" aria-label="Notifications">
+          <Link href="/settings" className="icon-link">
+            Settings
+          </Link>
+          <Link href="/progress" className="icon-link">
+            Progress
+          </Link>
+          <Link href="/certificates" className="icon-link">
+            Certificates
+          </Link>
+          <Link href="/sessions" className="icon-link">
+            All classes
+          </Link>
+          <Link href="/notifications" className="icon-link" aria-label="Notifications">
             Notifications{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
           </Link>
         </div>

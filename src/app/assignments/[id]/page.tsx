@@ -15,6 +15,9 @@ export default async function AssignmentRoute({ params }: AssignmentPageProps) {
       </Link>
       <section className="dashboard-section assignment-page">
         <span className="eyebrow">Assessment workspace</span>
+        <p>
+          <Link href={`/assignments/${id}/history`}>Your attempts and feedback</Link>
+        </p>
         <AssignmentWorkspace assignmentId={id} />
       </section>
     </main>

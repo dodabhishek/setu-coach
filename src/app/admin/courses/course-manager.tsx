@@ -2,11 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CatalogEditor } from "../catalog-editor";
 
 type Course = {
   id: string;
   title: string;
   slug: string;
+  description: string | null;
   status: string;
   _count: { cohorts: number };
 };
@@ -39,22 +41,6 @@ export function CourseManager({ courses, canPublish }: { courses: Course[]; canP
       router.refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not create the course.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function publish(id: string) {
-    setBusy(true);
-    setError("");
-    setMessage("");
-    try {
-      const response = await fetch(`/api/v1/courses/${id}/publish`, { method: "POST" });
-      if (!response.ok) throw new Error("Could not publish this course. Refresh and try again.");
-      setMessage("Course published.");
-      router.refresh();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not publish the course.");
     } finally {
       setBusy(false);
     }
@@ -103,15 +89,38 @@ export function CourseManager({ courses, canPublish }: { courses: Course[]; canP
               <div>
                 <span className="tag">{course.status}</span>
                 <h3>{course.title}</h3>
+                <CatalogEditor
+                  kind="courses"
+                  id={course.id}
+                  status={course.status}
+                  admin={canPublish}
+                  fields={[
+                    {
+                      name: "title",
+                      label: "Title",
+                      value: course.title,
+                      required: true,
+                      maxLength: 160,
+                    },
+                    {
+                      name: "slug",
+                      label: "Slug",
+                      value: course.slug,
+                      required: true,
+                      maxLength: 80,
+                    },
+                    {
+                      name: "description",
+                      label: "Description",
+                      value: course.description ?? "",
+                      maxLength: 5000,
+                    },
+                  ]}
+                />
                 <p>
                   {course.slug} · {course._count.cohorts} cohorts
                 </p>
               </div>
-              {canPublish && ["DRAFT", "IN_REVIEW"].includes(course.status) && (
-                <button className="button" disabled={busy} onClick={() => publish(course.id)}>
-                  Publish {course.title}
-                </button>
-              )}
             </article>
           ))
         ) : (

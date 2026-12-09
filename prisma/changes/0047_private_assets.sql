@@ -1,0 +1,3 @@
+ALTER TABLE "LearningSession" ADD COLUMN "videoDurationSec" INTEGER;
+ALTER TABLE "Resource" ADD COLUMN "status" TEXT NOT NULL DEFAULT 'QUARANTINED';
+ALTER TABLE "Resource" ADD COLUMN "durationSec" INTEGER;

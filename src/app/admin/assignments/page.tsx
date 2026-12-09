@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth/request";
+import { prisma } from "@/lib/prisma";
+import { PublishAssignment } from "./publish-assignment";
+
+export const dynamic = "force-dynamic";
+export default async function AssignmentsPage() {
+  const user = await getCurrentUser();
+  if (!user || !["SUPER_ADMIN", "COACH", "TA"].includes(user.role))
+    return (
+      <main className="shell">
+        <h1>Access restricted.</h1>
+      </main>
+    );
+  const assignments = await prisma.assignment.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { cohort: { select: { name: true } }, _count: { select: { submissions: true } } },
+  });
+  return (
+    <main className="dashboard-shell">
+      <Link href="/admin">← Operations</Link>
+      <section className="dashboard-section">
+        <h1>Assignments</h1>
+        {user.role !== "TA" && (
+          <Link className="button" href="/admin/assignments/new">
+            Create assignment
+          </Link>
+        )}
+        {!assignments.length && <p>No assignments yet.</p>}
+        {assignments.map((assignment) => (
+          <article className="assignment-row" key={assignment.id}>
+            <div>
+              <h2>{assignment.title}</h2>
+              {user.role !== "TA" && ["DRAFT", "IN_REVIEW"].includes(assignment.status) && (
+                <Link href={`/admin/assignments/${assignment.id}/edit`}>Edit draft</Link>
+              )}
+              <p>
+                {assignment.cohort.name} · {assignment.type} · {assignment.status}
+              </p>
+              <Link href={`/admin/assignments/${assignment.id}`}>
+                Review {assignment._count.submissions} submissions
+              </Link>
+            </div>
+            {user.role === "SUPER_ADMIN" && ["DRAFT", "IN_REVIEW"].includes(assignment.status) && (
+              <PublishAssignment id={assignment.id} title={assignment.title} />
+            )}
+          </article>
+        ))}
+      </section>
+    </main>
+  );
+}

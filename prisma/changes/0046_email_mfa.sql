@@ -1,0 +1,3 @@
+ALTER TABLE "AppSession" ADD COLUMN "mfaVerifiedAt" TIMESTAMP(3);
+ALTER TABLE "AuthChallenge" ADD COLUMN "codeHash" TEXT;
+ALTER TABLE "AuthChallenge" ADD COLUMN "attempts" INTEGER NOT NULL DEFAULT 0;

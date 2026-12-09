@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { ExecutionResults } from "./execution-results";
 
 type TestCase = { id: string; input: string };
 
@@ -23,6 +24,7 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "queued">("loading");
   const [error, setError] = useState<string | null>(null);
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,6 +57,8 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
 
   async function runCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const final =
+      ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "FINAL";
     if (!code.trim()) {
       setError("Add some code before running it.");
       return;
@@ -63,20 +67,30 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
     setError(null);
     setStatus("loading");
     try {
-      const response = await fetch(`/api/v1/assignments/${assignmentId}/run-code`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = (await response.json()) as { error?: string };
+      const response = await fetch(
+        `/api/v1/assignments/${assignmentId}/${final ? "submit-code" : "run-code"}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        },
+      );
+      const data = (await response.json()) as { error?: string; submissionId?: string };
       if (!response.ok) {
         throw new Error(
           data.error === "forbidden"
             ? "You do not have access to run this assignment."
-            : "We could not queue your code.",
+            : data.error === "execution_rate_limit"
+              ? "Too many runs. Wait for pending runs to finish and try again."
+              : data.error === "attempt_limit_reached"
+                ? "You have reached the final submission limit."
+                : data.error === "assignment_closed"
+                  ? "The final submission deadline has passed."
+                  : "We could not queue your code.",
         );
       }
       setStatus("queued");
+      setSubmissionId(data.submissionId ?? null);
     } catch (reason: unknown) {
       setStatus("idle");
       setError(reason instanceof Error ? reason.message : "We could not queue your code.");
@@ -136,6 +150,13 @@ export function CodingPage({ assignmentId }: CodingPageProps) {
           <button className="button" disabled={status === "loading"} type="submit">
             {status === "loading" ? "Queueing…" : "Run visible tests"}
           </button>
+          <button className="button" disabled={status === "loading"} type="submit" value="FINAL">
+            Submit final solution
+          </button>
+          <p>
+            Visible test runs do not use final attempts. Final submissions include hidden tests.
+          </p>
+          {submissionId && <ExecutionResults key={submissionId} submissionId={submissionId} />}
         </form>
       </div>
     </>

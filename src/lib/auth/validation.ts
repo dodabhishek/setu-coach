@@ -7,5 +7,17 @@ export const loginSchema = z.object({
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(120),
-  timezone: z.string().trim().min(1).max(80),
+  timezone: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .refine((value) => {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: value });
+        return true;
+      } catch {
+        return false;
+      }
+    }, "Use a valid timezone"),
 });

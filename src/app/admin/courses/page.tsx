@@ -21,6 +21,7 @@ export default async function CoursesPage() {
       id: true,
       title: true,
       slug: true,
+      description: true,
       status: true,
       _count: { select: { cohorts: true } },
     },

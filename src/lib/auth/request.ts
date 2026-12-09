@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken, SESSION_COOKIE } from "./session";
+import { requiresMfa } from "./mfa";
 
 export async function getCurrentUser() {
   const cookieStore = await cookies();
@@ -15,6 +16,7 @@ export async function getCurrentUser() {
   if (!session || session.revokedAt || session.expiresAt <= new Date() || !session.user.isActive) {
     return null;
   }
+  if (requiresMfa(session.user) && !session.mfaVerifiedAt) return null;
 
   return session.user;
 }

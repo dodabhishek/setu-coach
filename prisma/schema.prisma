@@ -106,6 +106,7 @@ model AppSession {
   tokenHash String   @unique
   expiresAt DateTime
   revokedAt DateTime?
+  mfaVerifiedAt DateTime?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, revokedAt])
@@ -118,6 +119,8 @@ model AuthChallenge {
   type       String
   expiresAt  DateTime
   consumedAt DateTime?
+  codeHash String?
+  attempts Int @default(0)
   createdAt  DateTime  @default(now())
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, type, expiresAt])
@@ -211,6 +214,7 @@ model LearningSession {
   endsAt         DateTime
   meetUrl        String?
   videoAssetId   String?
+  videoDurationSec Int?
   summaryMd      String?
   status         SessionStatus @default(DRAFT)
   createdAt      DateTime      @default(now())
@@ -242,6 +246,8 @@ model Resource {
   storageKey String
   mimeType  String
   byteSize  Int
+  status String @default("QUARANTINED")
+  durationSec Int?
   createdAt DateTime        @default(now())
   session   LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
@@ -328,6 +334,8 @@ model Submission {
   mode        SubmissionMode   @default(FINAL)
   score       Decimal?         @db.Decimal(5, 2)
   submittedAt DateTime         @default(now())
+  executionClaim String?
+  executionLeaseUntil DateTime?
   assignment  Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
   user        User             @relation(fields: [userId], references: [id], onDelete: Restrict)
   results     TestCaseResult[]
@@ -345,6 +353,10 @@ model TestCaseResult {
   actual       String?
   durationMs   Int?
   error        String?
+  providerToken String?
+  providerStatus Int?
+  dispatchedAt DateTime?
+  completedAt DateTime?
   submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   @@unique([submissionId, testCaseId])
 }
@@ -386,6 +398,21 @@ model Notification {
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId, channel, eventId])
   @@index([userId, readAt, createdAt])
+}
+
+model EmailJob {
+  id String @id @default(cuid())
+  eventId String @unique
+  recipient String
+  subject String
+  text String
+  status String @default("PENDING")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  firstAttemptAt DateTime?
+  acceptedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([status, nextAttemptAt])
 }
 
 model NotificationPreference {
