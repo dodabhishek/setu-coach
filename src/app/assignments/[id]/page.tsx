@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CodingPage } from "./coding-page";
+import { AssignmentWorkspace } from "./assignment-workspace";
 
 type AssignmentPageProps = {
   params: Promise<{ id: string }>;
@@ -14,7 +14,8 @@ export default async function AssignmentRoute({ params }: AssignmentPageProps) {
         ← Back to dashboard
       </Link>
       <section className="dashboard-section assignment-page">
-        <CodingPage assignmentId={id} />
+        <span className="eyebrow">Assessment workspace</span>
+        <AssignmentWorkspace assignmentId={id} />
       </section>
     </main>
   );

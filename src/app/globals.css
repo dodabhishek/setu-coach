@@ -353,6 +353,53 @@ p {
     grid-template-columns: 1fr;
   }
 }
+.quiz-form {
+  display: grid;
+  gap: 18px;
+}
+.quiz-question {
+  border: 1px solid #e4e9ed;
+  border-radius: 14px;
+  padding: 18px;
+}
+.quiz-question legend {
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 6px;
+}
+.quiz-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 6px;
+  cursor: pointer;
+}
+.quiz-option input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.quiz-result {
+  border: 1px solid #b8ddd5;
+  background: #f0fbf8;
+  border-radius: 14px;
+  padding: 24px;
+}
+.quiz-result h2 {
+  font-size: 3rem;
+  margin: 10px 0 0;
+}
+.quiz-feedback {
+  border-top: 1px solid #b8ddd5;
+  margin-top: 18px;
+  padding-top: 8px;
+}
+@media (max-width: 640px) {
+  .assignment-row,
+  .assignment-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 .assignment-row {
   display: flex;
   justify-content: space-between;
