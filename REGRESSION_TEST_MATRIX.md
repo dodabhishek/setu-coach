@@ -10,4 +10,4 @@
 | Progress and certificates       | Existing progress/certificate tests      | Learner completion workflow                 | Automated coverage present                                 |
 | Notifications/email             | Existing notification/email worker tests | Delivery, retry, bounce                     | Worker logic tested; provider external verify              |
 | Private resources               | Existing storage tests                   | Upload, scan, download/video playback       | Logic tested; AWS/scanner external verify                  |
-| Responsive UI/accessibility     | CSS/type/lint/build checks               | axe, keyboard, console/network, screenshots | Requires browser session and seeded app                    |
+| Responsive UI/accessibility     | CSS/type/lint/build checks               | axe, keyboard, console/network, screenshots | Requires browser session and valid DB-backed seeded app    |

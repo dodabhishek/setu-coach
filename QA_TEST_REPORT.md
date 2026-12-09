@@ -24,6 +24,16 @@ Final branch: `main` (merged from `feature/48-frontend-modernization`)
 - Security middleware headers observed: CSP, permissions policy, referrer policy, `nosniff`,
   `DENY` framing, and request ID.
 
+## Route sweep findings
+
+- Static/public pages returned 200 or the expected unauthenticated 307 redirect to `/login`.
+- `/api/v1/health/ready` returned 503 because the local PostgreSQL credentials in `.env` are not
+  accepted by the configured database server.
+- An unauthenticated certificate verification request produced a 500 carrying
+  `PrismaClientInitializationError` for the same invalid database credentials. This is an
+  environment blocker requiring corrected local/staging database configuration; `.env` was not
+  modified and no credentials were exposed.
+
 ## Browser verification boundary
 
 No seeded account or running PostgreSQL-backed application session was available during the audit,
