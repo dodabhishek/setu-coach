@@ -36,12 +36,10 @@ export default async function CohortProgressPage({
     select: { userId: true, user: { select: { name: true, email: true } } },
   });
   const reports = await Promise.all(
-    enrollments
-      .slice(0, 20)
-      .map(async (enrollment) => ({
-        ...enrollment,
-        report: await loadLearnerProgress(id, enrollment.userId),
-      })),
+    enrollments.slice(0, 20).map(async (enrollment) => ({
+      ...enrollment,
+      report: await loadLearnerProgress(id, enrollment.userId),
+    })),
   );
   return (
     <main className="dashboard-shell">
