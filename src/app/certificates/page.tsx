@@ -15,12 +15,29 @@ export default async function CertificatesPage() {
     include: { cohort: { select: { name: true, course: { select: { title: true } } } } },
   });
   return (
-    <div className="dashboard-shell">
-      <Link href="/dashboard">← Dashboard</Link>
-      <section className="dashboard-section">
-        <h1>Your certificates</h1>
+    <main className="dashboard-shell formal-page certificates-page">
+      <Link className="settings-back-link" href="/dashboard">
+        ← Dashboard
+      </Link>
+      <header className="formal-page-header">
+        <div>
+          <span className="eyebrow">Achievements</span>
+          <h1>Your certificates</h1>
+          <p>View, verify, and download the certificates you have earned.</p>
+        </div>
+        <span className="formal-panel-count">{certificates.length}</span>
+      </header>
+      <section className="formal-panel">
         {!certificates.length && (
-          <p>Your certificates will appear here after your coach issues them.</p>
+          <div className="formal-empty-state">
+            <span className="settings-card-icon" aria-hidden="true">
+              ✦
+            </span>
+            <div>
+              <h2>No certificates yet</h2>
+              <p>Your certificates will appear here after your coach issues them.</p>
+            </div>
+          </div>
         )}
         <div className="lms-card-grid">
           {certificates.map((certificate) => (
@@ -60,6 +77,6 @@ export default async function CertificatesPage() {
           ))}
         </div>
       </section>
-    </div>
+    </main>
   );
 }

@@ -30,11 +30,39 @@ export default async function NotificationsPage({
     prisma.notificationPreference.findUnique({ where: { userId: user.id } }),
   ]);
   return (
-    <div className="dashboard-shell">
-      <Link href="/dashboard">← Dashboard</Link>
-      <section className="dashboard-section">
-        <h1>Notifications</h1>
+    <main className="dashboard-shell formal-page notifications-page">
+      <Link className="settings-back-link" href="/dashboard">
+        ← Dashboard
+      </Link>
+      <header className="formal-page-header">
+        <div>
+          <span className="eyebrow">Stay connected</span>
+          <h1>Notifications</h1>
+          <p>Keep up with class updates, feedback, and important learning reminders.</p>
+        </div>
+      </header>
+      <section className="formal-panel">
+        <div className="formal-panel-heading">
+          <div>
+            <span className="settings-card-kicker">Preferences</span>
+            <h2>Learning reminders</h2>
+          </div>
+          <span className="settings-card-icon" aria-hidden="true">
+            ◌
+          </span>
+        </div>
         <ReminderPreference enabled={preference?.learningRemindersEnabled ?? true} />
+      </section>
+      <section className="formal-panel">
+        <div className="formal-panel-heading">
+          <div>
+            <span className="settings-card-kicker">Inbox</span>
+            <h2>Your updates</h2>
+          </div>
+          <span className="formal-panel-count">
+            {notifications.length > PAGE_SIZE ? `${PAGE_SIZE}+` : notifications.length}
+          </span>
+        </div>
         {!notifications.length && <p>No notifications on this page.</p>}
         <div className="lms-card-grid">
           {notifications.slice(0, PAGE_SIZE).map((notification) => (
@@ -70,6 +98,6 @@ export default async function NotificationsPage({
           )}
         </nav>
       </section>
-    </div>
+    </main>
   );
 }

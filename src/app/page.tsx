@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/request";
 import LogoutButton from "./logout-button";
+import AuthModal from "./auth-modal";
 
 const pillars = [
   {
@@ -56,12 +57,11 @@ export default async function Home() {
             </>
           ) : (
             <>
-              <Link className="button button-quiet" href="/login">
-                Log in
-              </Link>
-              <a className="button button-dark" href="#join">
-                Sign up
-              </a>
+              <AuthModal trigger={<button className="button button-quiet">Log in</button>} />
+              <AuthModal
+                initialMode="signup"
+                trigger={<button className="button button-dark">Sign up</button>}
+              />
             </>
           )}
         </div>
@@ -182,9 +182,13 @@ export default async function Home() {
               One calm home for schedules, resources, assignments, feedback, and the small wins that
               make a big goal feel possible.
             </p>
-            <Link className="text-link" href="/login">
-              Explore the workspace <span aria-hidden="true">↗</span>
-            </Link>
+            <AuthModal
+              trigger={
+                <button className="text-link">
+                  Explore the workspace <span aria-hidden="true">↗</span>
+                </button>
+              }
+            />
           </div>
           <div className="outcomes-list">
             <div>

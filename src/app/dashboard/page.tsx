@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { enrollmentLabels, learnerDate, loadStudentDashboard } from "@/lib/dashboard/load";
 import styles from "./dashboard.module.css";
+import { CohortCardLink } from "./cohort-card-link";
 
 export const dynamic = "force-dynamic";
 
@@ -64,8 +65,8 @@ export default async function DashboardPage({
         {enrollments.length ? (
           <div className={styles.cohorts}>
             {enrollments.map((enrollment, index) => (
-              <Link
-                href={`/dashboard?cohort=${encodeURIComponent(enrollment.cohortId)}`}
+              <CohortCardLink
+                href={`/dashboard?cohort=${encodeURIComponent(enrollment.cohortId)}${enrollment.status === "ACTIVE" ? "#selected-cohort" : ""}`}
                 className={`${styles.cohort} ${selected?.id === enrollment.id ? styles.selected : ""}`}
                 aria-current={selected?.id === enrollment.id ? "true" : undefined}
                 key={enrollment.id}
@@ -88,7 +89,7 @@ export default async function DashboardPage({
                     : "View enrollment status"}{" "}
                   <span aria-hidden="true">→</span>
                 </span>
-              </Link>
+              </CohortCardLink>
             ))}
           </div>
         ) : (
@@ -106,7 +107,12 @@ export default async function DashboardPage({
       </section>
 
       {selected && (
-        <section className={styles.workspace} aria-labelledby="workspace-title">
+        <section
+          id="selected-cohort"
+          className={styles.workspace}
+          aria-labelledby="workspace-title"
+          tabIndex={-1}
+        >
           <div className={styles.sectionHeading}>
             <div>
               <span className="eyebrow">Selected cohort</span>

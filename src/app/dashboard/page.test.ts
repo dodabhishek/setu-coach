@@ -15,6 +15,9 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("not-found");
   },
+  usePathname: () => "/dashboard",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 beforeEach(() => {
@@ -86,5 +89,28 @@ describe("student dashboard rendering", () => {
     expect(html).not.toContain("Secret class");
     expect(html).not.toContain("Secret quiz");
     expect(html).not.toContain("Your learning scorecard");
+  });
+
+  it("anchors active cohort cards to the selected cohort workspace", async () => {
+    const active = {
+      id: "active",
+      cohortId: "active-cohort",
+      status: "ACTIVE",
+      cohort: {
+        name: "Active cohort",
+        startDate: new Date("2026-12-09T12:00Z"),
+        course: { title: "Active course" },
+      },
+    };
+    mocks.dashboard.mockResolvedValue({
+      enrollments: [active],
+      selected: active,
+      report: null,
+      nextSession: null,
+      assignments: [],
+    });
+    const html = await render("active-cohort");
+    expect(html).toContain('href="/dashboard?cohort=active-cohort#selected-cohort"');
+    expect(html).toContain('id="selected-cohort"');
   });
 });

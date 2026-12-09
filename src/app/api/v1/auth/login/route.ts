@@ -33,6 +33,8 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
   }
+  if (!user.emailVerifiedAt)
+    return NextResponse.json({ error: "email_unverified" }, { status: 403 });
 
   const { token, tokenHash } = createSessionToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);

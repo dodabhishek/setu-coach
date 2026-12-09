@@ -2,9 +2,10 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { authenticatedDestination } from "@/lib/auth/client-session";
 
-export default function LoginForm() {
+export default function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,6 +13,7 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [challenge, setChallenge] = useState("");
   const [code, setCode] = useState("");
+  const [unverified, setUnverified] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,6 +25,13 @@ export default function LoginForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(challenge ? { challengeToken: challenge, code } : { email, password }),
       });
+      if (response.status === 403) {
+        setUnverified(true);
+        setError(
+          "Please verify your email before signing in. You can resend the verification email.",
+        );
+        return;
+      }
       if (!response.ok)
         throw new Error(
           challenge
@@ -35,8 +44,12 @@ export default function LoginForm() {
         setPassword("");
         return;
       }
-      router.replace(await authenticatedDestination());
-      router.refresh();
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        router.replace(await authenticatedDestination());
+        router.refresh();
+      }
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Sign-in failed");
     } finally {
@@ -100,6 +113,7 @@ export default function LoginForm() {
           {error}
         </p>
       )}
+      {unverified && <Link href="/verify-email">Resend verification email</Link>}
       <button className="button" type="submit" disabled={loading}>
         {loading ? "Signing in…" : "Sign in"}
       </button>

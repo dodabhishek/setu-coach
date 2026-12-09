@@ -85,9 +85,11 @@ export function SettingsForm({
         </p>
       )}
       {message && <p role="status">{message}</p>}
-      <button className="text-button" disabled={busy} onClick={logout}>
-        Sign out
-      </button>
+      <div className="settings-danger-actions">
+        <button className="settings-signout" disabled={busy} onClick={logout}>
+          Sign out
+        </button>
+      </div>
     </>
   );
 }

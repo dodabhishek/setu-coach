@@ -1,6 +1,6 @@
 # Email delivery
 
-Password recovery emails are encrypted in the outbox using AUTH_SECRET. Web and email worker processes must share that secret. Rotating it requires draining or invalidating queued encrypted recovery messages first; affected users can request new links. Recovery does not honor optional learning-reminder preferences.
+Password recovery, signup verification, and coach-application confirmation emails are encrypted in the outbox using AUTH_SECRET. Web and email worker processes must share that secret. Rotating it requires draining or invalidating queued encrypted messages first; affected users can request new links. Security messages do not honor optional learning-reminder preferences.
 
 Apply `prisma/changes/0043_email_jobs.sql` once to an existing previous-schema database, then regenerate Prisma. For a fresh development database, apply the full Prisma schema. This is an additive upgrade, not a baseline migration.
 
