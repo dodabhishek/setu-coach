@@ -34,6 +34,7 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
       <Link href="/admin/cohorts">← Cohorts</Link>
       <section className="dashboard-section">
         <h1>{cohort.name}</h1>
+        <Link href={`/admin/cohorts/${id}/progress`}>Review learner progress</Link>
         <p>
           {cohort.course.title} · {cohort.status}
         </p>
