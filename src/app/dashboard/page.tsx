@@ -88,6 +88,9 @@ export default async function DashboardPage() {
           <p>{enrollment.cohort.name} · Keep your next small step moving.</p>
         </div>
         <div className="dashboard-actions">
+          <Link href="/sessions" className="icon-link">
+            All classes
+          </Link>
           <Link href="/dashboard" className="icon-link" aria-label="Notifications">
             Notifications{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
           </Link>
