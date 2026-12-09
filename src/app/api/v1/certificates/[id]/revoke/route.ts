@@ -3,6 +3,7 @@ import { CertificateStatus, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/authorize";
 import { revokeCertificateSchema } from "@/lib/certificates/validation";
+import { recordAuditEvent } from "@/lib/audit/record";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -30,5 +31,12 @@ export async function POST(request: Request, context: RouteContext) {
   });
   if (updated.count !== 1)
     return NextResponse.json({ error: "certificate_not_found_or_revoked" }, { status: 404 });
+  await recordAuditEvent({
+    actorId: actor.id,
+    action: "certificate.revoked",
+    entityType: "Certificate",
+    entityId: id,
+    metadata: { reason: parsed.data.reason },
+  });
   return NextResponse.json({ status: "revoked" });
 }

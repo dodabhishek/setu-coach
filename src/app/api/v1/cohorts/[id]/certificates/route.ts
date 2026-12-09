@@ -4,6 +4,7 @@ import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/authorize";
 import { issueCertificateSchema } from "@/lib/certificates/validation";
+import { recordAuditEvent } from "@/lib/audit/record";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -41,6 +42,13 @@ export async function POST(request: Request, context: RouteContext) {
       cohortId,
       verificationId: randomBytes(18).toString("base64url"),
     },
+  });
+  await recordAuditEvent({
+    actorId: actor.id,
+    action: "certificate.issued",
+    entityType: "Certificate",
+    entityId: certificate.id,
+    metadata: { cohortId, userId: parsed.data.userId },
   });
   return NextResponse.json({ certificate }, { status: 201 });
 }
