@@ -12,7 +12,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Watch progress capture
 - [ ] External coding worker, durable jobs/tokens, results and safe recovery
 - [ ] Final coding submissions, hidden tests and learner result screens
-- [ ] Scorecards, attendance history and at-risk learner views
+- [ ] Scorecards and attendance (learner UI and shared scorecard/completion metrics implemented; coach at-risk views remain)
 - [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)
 - [x] Certificate library, SVG download, and public verification UI
 - [ ] Grading feedback and disputes
