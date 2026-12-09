@@ -9,6 +9,7 @@ describe("getNavigationItems", () => {
       "/progress",
       "/certificates",
       "/notifications",
+      "/settings",
     ]);
   });
 
