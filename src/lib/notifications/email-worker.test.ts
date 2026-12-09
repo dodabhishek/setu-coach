@@ -10,6 +10,7 @@ describe("email delivery recovery", () => {
     vi.resetAllMocks();
     vi.mocked(prisma.emailJob.findFirst).mockResolvedValue({
       id: "job1",
+      text: "A notification",
       attempts: 0,
       firstAttemptAt: null,
       nextAttemptAt: new Date(),

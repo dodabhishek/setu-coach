@@ -1,5 +1,7 @@
 # Email delivery
 
+Password recovery emails are encrypted in the outbox using AUTH_SECRET. Web and email worker processes must share that secret. Rotating it requires draining or invalidating queued encrypted recovery messages first; affected users can request new links. Recovery does not honor optional learning-reminder preferences.
+
 Apply `prisma/changes/0043_email_jobs.sql` once to an existing previous-schema database, then regenerate Prisma. For a fresh development database, apply the full Prisma schema. This is an additive upgrade, not a baseline migration.
 
 Set DATABASE_URL, EMAIL_PROVIDER_TOKEN (Resend API key), and EMAIL_FROM (verified sender) in the worker environment. Run `npm run worker:email`; add `-- --once` for one claim. The command does not load .env automatically. Live sends require configured provider credentials and are not part of unit testing.
