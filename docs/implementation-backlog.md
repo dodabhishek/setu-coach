@@ -16,5 +16,5 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] Notifications (inbox/preferences, feedback/certificate email outbox and retry worker implemented; reminders and live delivery/bounce verification remain)
 - [x] Certificate library, SVG download, public verification, staff issuance/revocation, and server-enforced eligibility
 - [x] Staff feedback, learner attempt history, grade disputes/resolution with optional corrected scores, and inbox notifications
-- [ ] Account management (settings/sign-out and single-use email password recovery implemented; MFA remains)
+- [x] Account settings/sign-out, single-use password recovery, and mandatory staff/optional learner email MFA
 - [ ] Integration/E2E tests and deployment verification

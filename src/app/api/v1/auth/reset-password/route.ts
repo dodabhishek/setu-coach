@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         data: { revokedAt: new Date() },
       });
       await tx.authChallenge.updateMany({
-        where: { userId: challenge.userId, type: "PASSWORD_RESET", consumedAt: null },
+        where: { userId: challenge.userId, consumedAt: null },
         data: { consumedAt: new Date() },
       });
       await tx.auditEvent.create({
