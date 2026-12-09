@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { createEmailProvider } from "./email";
+import { unsealText } from "@/lib/security/sealed-text";
 
 export async function processEmail(provider: ReturnType<typeof createEmailProvider>) {
   const job = await prisma.emailJob.findFirst({
@@ -34,7 +35,7 @@ export async function processEmail(provider: ReturnType<typeof createEmailProvid
   if (!claimed.count) return false;
   const owned = { id: job.id, status: "PENDING", attempts: job.attempts + 1 };
   try {
-    await provider.send(job);
+    await provider.send({ ...job, text: unsealText(job.text) });
     await prisma.emailJob.updateMany({
       where: owned,
       data: { status: "ACCEPTED", acceptedAt: new Date() },
