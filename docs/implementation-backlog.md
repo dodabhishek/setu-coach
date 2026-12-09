@@ -18,3 +18,9 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [x] Staff feedback, learner attempt history, grade disputes/resolution with optional corrected scores, and inbox notifications
 - [x] Account settings/sign-out, single-use password recovery, and mandatory staff/optional learner email MFA
 - [ ] Integration/E2E tests and deployment verification
+
+## Frontend modernization
+
+- [x] Shared responsive application shell, role-aware navigation, design tokens, and accessibility
+      focus/skip-link foundations (feature/48)
+- [ ] Seeded browser QA across supported breakpoints and staging-backed critical journeys
