@@ -1,0 +1,319 @@
+.page {
+  max-width: 1240px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.header > div {
+  min-width: 0;
+}
+.header h1 {
+  max-width: none;
+  margin: 12px 0;
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.header p {
+  margin: 0;
+}
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-dark);
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.stats > div {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 22px;
+  background: white;
+}
+.stats span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.stats strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.8rem;
+}
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sectionHeading h2,
+.sectionHeading h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+.sectionHeading > span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.cohorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.cohort {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  background: white;
+  transition:
+    border-color 160ms,
+    box-shadow 160ms;
+}
+.cohort:hover,
+.selected {
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px rgb(15 118 110 / 9%);
+}
+.selected {
+  background: #f5fcf9;
+}
+.cardTop {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.courseIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.tone0 {
+  background: #dbf0e7;
+  color: #17665e;
+}
+.tone1 {
+  background: #f7e8cb;
+  color: #76551c;
+}
+.tone2 {
+  background: #e0e9fa;
+  color: #385787;
+}
+.badge {
+  max-width: 145px;
+  border-radius: 20px;
+  padding: 4px 9px;
+  background: var(--surface-subtle);
+  color: var(--muted-strong);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+.cohort h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.cohort p {
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+}
+.dateRange {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.cardAction {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--accent-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.workspace {
+  margin-top: 34px;
+  scroll-margin-top: 24px;
+}
+.workspace .eyebrow {
+  display: block;
+  margin-bottom: 7px;
+}
+.workspaceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.liveCard,
+.progressCard,
+.assessments,
+.empty {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  background: white;
+}
+.liveCard {
+  color: white;
+  background: #123b3a;
+}
+.liveCard .card-label {
+  color: #a7e0d2;
+}
+.liveCard h3 {
+  margin: 24px 0 8px;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.liveCard p {
+  color: #c9e3db;
+}
+.lightLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: #b8efdc;
+  font-weight: 650;
+}
+.progressCard h3 {
+  margin: 0;
+}
+.score {
+  margin: 16px 0;
+}
+.score strong {
+  display: block;
+  font-size: 2rem;
+}
+.score span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.metric {
+  margin-bottom: 14px;
+}
+.metric > div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 0.8rem;
+}
+.metric progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: none;
+  border-radius: 99px;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+.metric progress::-webkit-progress-bar {
+  background: #e5ecee;
+}
+.metric progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.metric progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.assessments {
+  margin-top: 18px;
+}
+.assignment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.assignment h4 {
+  margin: 4px 0;
+}
+.assignment span {
+  font-size: 0.76rem;
+}
+.assignment > div > span:last-child {
+  color: var(--muted);
+}
+.submission {
+  color: var(--accent-dark);
+}
+.assignment:hover h4 {
+  color: var(--accent);
+}
+.empty h3 {
+  margin-top: 0;
+}
+.empty p {
+  margin-bottom: 12px;
+}
+.timezone {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.timezone a {
+  color: var(--accent-dark);
+}
+@media (max-width: 1100px) {
+  .cohorts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 600px) {
+  .cohorts,
+  .workspaceGrid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    gap: 8px;
+  }
+  .stats > div {
+    padding: 12px;
+  }
+  .stats span {
+    font-size: 0.68rem;
+  }
+  .stats strong {
+    font-size: 1.5rem;
+  }
+  .assignment {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .liveCard,
+  .progressCard,
+  .assessments,
+  .empty {
+    padding: 20px;
+  }
+}

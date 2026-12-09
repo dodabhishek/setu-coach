@@ -13,8 +13,7 @@ Updated: 2026-12-09. Status is based on source inspection and observed tests, no
 
 ## Confirmed gaps
 
-- Dashboard samples are hardcoded and shown to any unenrolled user, including in production. Percentages and learner counts are not database values.
-- Dashboard selects one enrollment only, can expose pending cohort metadata/work, misses already-started live sessions, and formats dates without the learner timezone.
+- Dashboard findings at audit start: hardcoded samples, one enrollment only, pending content exposure, missing already-started live sessions, and server-timezone dates. Corrected in the database-backed student dashboard feature: owned published enrollments, status gating, live/upcoming selection and learner-timezone formatting.
 - Authentication finding at audit start: login sent teachers and TAs to `/dashboard`; logout did not report HTTP/network failure. Corrected in the role-aware authentication feature below.
 - Public signup currently uses a mailto link and an unverified contact address; public registration is not implemented. Enrollment is invitation-based.
 - Watch-progress capture is unfinished. Existing scorecards can therefore show zero recording-review progress.
@@ -51,3 +50,4 @@ Each numbered item is a separate feature branch and PR. Start the next after the
 - Audit baseline: 95/95 tests passed. Foundation and first auth feature are the initial delivery scope; subsequent features follow the sequence above.
 - Foundation delivered in [PR #48](https://github.com/dodabhishek/setu-coach/pull/48), merged after GitHub CI passed. Local format, lint, schema validation, types and build passed.
 - Role-aware authentication: 46 test files / 113 tests passed, plus format/lint/typecheck/build. Live local database HTTP journeys verified student to `/dashboard`, coach to `/admin`, successful logout and 401 for each revoked session. Student course-creation API request returned 403. Existing MFA verification route tests remain green; new policy tests ensure production/test cannot use the development bypass. Full browser form interaction and live MFA email delivery remain pending; native browser inspection alone is not a passing browser journey.
+- Database-backed student dashboard: 19 new loader/rendering tests; full suite 48 files / 132 tests. Local seed verified twice: five unique enrollments, no duplicates. Database-backed checks confirmed 100% attendance, 100% review and a 50% weighted score; pending/waitlisted/foreign selections returned no protected data. Authenticated HTTP rendering returned 200 for owned selections and 404 for unknown or duplicate query parameters. Native browser inspection confirmed seeded data in the teacher roster; automated student browser interaction was interrupted by concurrent user activity, so breakpoint screenshot verification remains pending. Demo records are explicit local seed data and never a production fallback.

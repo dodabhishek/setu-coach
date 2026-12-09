@@ -1,272 +1,224 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
-import { loadLearnerProgress } from "@/lib/progress/load";
+import { enrollmentLabels, learnerDate, loadStudentDashboard } from "@/lib/dashboard/load";
+import styles from "./dashboard.module.css";
 
 export const dynamic = "force-dynamic";
 
-const demoCohorts = [
-  {
-    title: "Python Foundations",
-    detail: "8 weeks · Beginner",
-    learners: "24 learners",
-    progress: 72,
-    accent: "mint",
-    status: "In progress",
-  },
-  {
-    title: "Data Analytics Sprint",
-    detail: "6 weeks · Intermediate",
-    learners: "18 learners",
-    progress: 48,
-    accent: "amber",
-    status: "In progress",
-  },
-  {
-    title: "Frontend Engineering",
-    detail: "10 weeks · Intermediate",
-    learners: "32 learners",
-    progress: 28,
-    accent: "blue",
-    status: "Starting soon",
-  },
-  {
-    title: "Product Thinking Lab",
-    detail: "4 weeks · All levels",
-    learners: "16 learners",
-    progress: 0,
-    accent: "lilac",
-    status: "Enrollment open",
-  },
-  {
-    title: "Career Launchpad",
-    detail: "12 weeks · Advanced",
-    learners: "20 learners",
-    progress: 0,
-    accent: "peach",
-    status: "Enrollment open",
-  },
-];
-
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cohort?: string | string[] }>;
+}) {
   const user = await getCurrentUser();
-  if (!user) {
-    return (
-      <main className="shell">
-        <section className="empty-state">
-          <span className="eyebrow">SetuCoach</span>
-          <h1>Your learning hub is waiting.</h1>
-          <p>Sign in to see your cohort schedule, progress, assessments, and notifications.</p>
-          <Link className="button" href="/">
-            Return home
-          </Link>
-        </section>
-      </main>
-    );
-  }
-
-  const enrollment = await prisma.cohortEnrollment.findFirst({
-    where: { userId: user.id, status: { in: ["ACTIVE", "PENDING"] } },
-    orderBy: { createdAt: "desc" },
-    include: { cohort: { include: { course: true } } },
-  });
-
-  if (!enrollment) {
-    return (
-      <main className="dashboard-shell dashboard-empty-shell">
-        <header className="dashboard-header">
-          <div>
-            <span className="eyebrow">Student overview</span>
-            <h1>Good to see you, {user.name.split(" ")[0]}.</h1>
-            <p>Choose a learning path and keep your next meaningful step in view.</p>
-          </div>
-          <div className="dashboard-actions">
-            <Link href="/settings" className="icon-link">
-              Settings
-            </Link>
-            <Link href="/notifications" className="icon-link">
-              Notifications
-            </Link>
-          </div>
-        </header>
-        <section className="overview-banner">
-          <div>
-            <span className="card-label">Your learning workspace</span>
-            <h2>Your next chapter starts with the right cohort.</h2>
-            <p>
-              Browse the sample paths below. Once your enrollment is approved, your live schedule,
-              assignments, and progress will appear here.
-            </p>
-          </div>
-          <div className="overview-stat">
-            <strong>5</strong>
-            <span>paths to explore</span>
-          </div>
-        </section>
-        <section className="cohort-catalog" aria-labelledby="cohort-catalog-title">
-          <div className="section-heading">
-            <div>
-              <span className="card-label">Sample cohort catalog</span>
-              <h2 id="cohort-catalog-title">Find your next focus</h2>
-            </div>
-            <span className="muted">Local preview</span>
-          </div>
-          <div className="cohort-card-grid">
-            {demoCohorts.map((cohort) => (
-              <article className="cohort-preview-card" key={cohort.title}>
-                <div className={`cohort-card-art ${cohort.accent}`}>
-                  <span>{cohort.title.slice(0, 1)}</span>
-                  <small>{cohort.status}</small>
-                </div>
-                <div className="cohort-card-body">
-                  <h3>{cohort.title}</h3>
-                  <p>{cohort.detail}</p>
-                  <div className="cohort-card-meta">
-                    <span>{cohort.learners}</span>
-                    <strong>
-                      {cohort.progress ? `${cohort.progress}% complete` : "Ready to start"}
-                    </strong>
-                  </div>
-                  <div className="progress-track">
-                    <span style={{ width: `${cohort.progress}%` }} />
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      </main>
-    );
-  }
-
-  const cohortId = enrollment.cohortId;
-  const now = new Date();
-  const [nextSession, report, assignments, unreadNotifications] = await Promise.all([
-    prisma.learningSession.findFirst({
-      where: { cohortId, startsAt: { gte: now }, status: { in: ["SCHEDULED", "LIVE"] } },
-      orderBy: { startsAt: "asc" },
-    }),
-    loadLearnerProgress(cohortId, user.id),
-    prisma.assignment.findMany({
-      where: { cohortId, status: "PUBLISHED" },
-      orderBy: { dueAt: "asc" },
-      take: 4,
-      select: { id: true, title: true, type: true, dueAt: true },
-    }),
-    prisma.notification.count({ where: { userId: user.id, channel: "IN_APP", readAt: null } }),
-  ]);
-
-  const attendancePct = report?.metrics.attendancePct ?? 0;
-  const watchPct = report?.metrics.watchPct ?? 0;
+  if (!user) redirect("/login");
+  if (user.role !== "STUDENT") redirect("/admin");
+  const { cohort } = await searchParams;
+  if (Array.isArray(cohort)) notFound();
+  const { enrollments, selected, nextSession, assignments, report } = await loadStudentDashboard(
+    user.id,
+    cohort,
+  );
+  if (cohort && !selected) notFound();
+  const activeCount = enrollments.filter((item) => item.status === "ACTIVE").length;
+  const waitingCount = enrollments.filter((item) =>
+    ["PENDING", "WAITLISTED"].includes(item.status),
+  ).length;
+  const hasAccess = selected?.status === "ACTIVE";
+  const date = (value: Date) => learnerDate(value, user.timezone);
 
   return (
-    <main className="dashboard-shell">
-      <header className="dashboard-header">
+    <div className={`dashboard-shell ${styles.page}`}>
+      <header className={styles.header}>
         <div>
-          <span className="eyebrow">{enrollment.cohort.course.title}</span>
-          <h1>Good to see you, {user.name.split(" ")[0]}.</h1>
-          <p>{enrollment.cohort.name} · Keep your next small step moving.</p>
+          <span className="eyebrow">My learning</span>
+          <h1>Welcome back, {user.name.split(" ")[0]}.</h1>
+          <p>Your cohorts, live classes, and next learning steps.</p>
         </div>
-        <div className="dashboard-actions">
-          <Link href="/settings" className="icon-link">
-            Settings
-          </Link>
-          <Link href="/progress" className="icon-link">
-            Progress
-          </Link>
-          <Link href="/certificates" className="icon-link">
-            Certificates
-          </Link>
-          <Link href="/sessions" className="icon-link">
-            All classes
-          </Link>
-          <Link href="/notifications" className="icon-link" aria-label="Notifications">
-            Notifications{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
-          </Link>
-        </div>
+        <Link className={styles.secondaryLink} href="/sessions">
+          View class schedule <span aria-hidden="true">↗</span>
+        </Link>
       </header>
 
-      {enrollment.status === "PENDING" && (
-        <div className="notice">
-          Your enrollment is pending verification. Learning access will unlock after onboarding is
-          complete.
+      <section className={styles.stats} aria-label="Enrollment summary">
+        <div>
+          <span>My cohorts</span>
+          <strong>{enrollments.length}</strong>
         </div>
-      )}
-
-      <section className="dashboard-grid dashboard-grid-main">
-        <article className="dashboard-card next-class">
-          <span className="card-label">Next live class</span>
-          {nextSession ? (
-            <>
-              <h2>{nextSession.title}</h2>
-              <p>
-                {nextSession.startsAt.toLocaleString([], {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </p>
-              {nextSession.meetUrl && enrollment.status === "ACTIVE" && (
-                <a className="button" href={nextSession.meetUrl}>
-                  Join Google Meet
-                </a>
-              )}
-            </>
-          ) : (
-            <>
-              <h2>You’re caught up.</h2>
-              <p>Your next live class will appear here when it is scheduled.</p>
-            </>
-          )}
-        </article>
-        <article className="dashboard-card">
-          <span className="card-label">Your progress</span>
-          <div className="metric-row">
-            <strong>{attendancePct}%</strong>
-            <span>attendance</span>
-          </div>
-          <div className="progress-track">
-            <span style={{ width: `${attendancePct}%` }} />
-          </div>
-          <div className="metric-row">
-            <strong>{watchPct}%</strong>
-            <span>session review</span>
-          </div>
-          <div className="progress-track">
-            <span style={{ width: `${watchPct}%` }} />
-          </div>
-        </article>
+        <div>
+          <span>Active enrollments</span>
+          <strong>{activeCount}</strong>
+        </div>
+        <div>
+          <span>Awaiting access</span>
+          <strong>{waitingCount}</strong>
+        </div>
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-heading">
-          <div>
-            <span className="card-label">Keep moving</span>
-            <h2>Upcoming work</h2>
-          </div>
-          <span className="muted">{assignments.length} visible</span>
+      <section aria-labelledby="cohorts-title">
+        <div className={styles.sectionHeading}>
+          <h2 id="cohorts-title">Your learning paths</h2>
+          <span>Select a cohort to view its workspace</span>
         </div>
-        <div className="assignment-list">
-          {assignments.length ? (
-            assignments.map((assignment) => (
+        {enrollments.length ? (
+          <div className={styles.cohorts}>
+            {enrollments.map((enrollment, index) => (
               <Link
-                className="assignment-row"
-                href={`/assignments/${assignment.id}`}
-                key={assignment.id}
+                href={`/dashboard?cohort=${encodeURIComponent(enrollment.cohortId)}`}
+                className={`${styles.cohort} ${selected?.id === enrollment.id ? styles.selected : ""}`}
+                aria-current={selected?.id === enrollment.id ? "true" : undefined}
+                key={enrollment.id}
               >
-                <div>
-                  <span className="tag">{assignment.type}</span>
-                  <h3>{assignment.title}</h3>
+                <div className={styles.cardTop}>
+                  <span
+                    className={`${styles.courseIcon} ${styles[`tone${index % 3}`]}`}
+                    aria-hidden="true"
+                  >
+                    {enrollment.cohort.course.title.slice(0, 1)}
+                  </span>
+                  <span className={styles.badge}>{enrollmentLabels[enrollment.status]}</span>
                 </div>
-                <span className="muted">
-                  {assignment.dueAt ? `Due ${assignment.dueAt.toLocaleDateString()}` : "Self-paced"}
+                <h3>{enrollment.cohort.course.title}</h3>
+                <p>{enrollment.cohort.name}</p>
+                <span className={styles.dateRange}>Starts {date(enrollment.cohort.startDate)}</span>
+                <span className={styles.cardAction}>
+                  {enrollment.status === "ACTIVE"
+                    ? "Open learning workspace"
+                    : "View enrollment status"}{" "}
+                  <span aria-hidden="true">→</span>
                 </span>
               </Link>
-            ))
-          ) : (
-            <p>No published assignments yet.</p>
-          )}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className={styles.empty}>
+            <h3>Your learning journey starts here.</h3>
+            <p>
+              You don’t have any published cohort enrollments yet. Your coach can invite you and
+              approve your access.
+            </p>
+            <Link href="/notifications" className={styles.secondaryLink}>
+              Check your notifications
+            </Link>
+          </div>
+        )}
       </section>
-    </main>
+
+      {selected && (
+        <section className={styles.workspace} aria-labelledby="workspace-title">
+          <div className={styles.sectionHeading}>
+            <div>
+              <span className="eyebrow">Selected cohort</span>
+              <h2 id="workspace-title">{selected.cohort.name}</h2>
+            </div>
+            <span>{enrollmentLabels[selected.status]}</span>
+          </div>
+          {!hasAccess ? (
+            <div className={styles.empty} role="status">
+              <h3>{enrollmentLabels[selected.status]}</h3>
+              <p>
+                {selected.status === "COMPLETED"
+                  ? "This enrollment is complete. Your achievements are available in your certificate library."
+                  : "Classes, assessments, and progress are available only while your enrollment is active. Contact your coach for access."}
+              </p>
+              {selected.status === "COMPLETED" && (
+                <Link href="/certificates" className={styles.secondaryLink}>
+                  View certificates
+                </Link>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className={styles.workspaceGrid}>
+                <article className={styles.liveCard}>
+                  <span className="card-label">
+                    {nextSession?.status === "LIVE" ? "Live now" : "Next live class"}
+                  </span>
+                  <h3>{nextSession?.title ?? "No upcoming classes"}</h3>
+                  <p>
+                    {nextSession
+                      ? date(nextSession.startsAt)
+                      : "Your coach’s next scheduled class will appear here."}
+                  </p>
+                  {nextSession && (
+                    <Link className={styles.lightLink} href={`/sessions/${nextSession.id}`}>
+                      View class details <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                </article>
+                <article className={styles.progressCard}>
+                  <h3>Your learning scorecard</h3>
+                  {report ? (
+                    <>
+                      <div className={styles.score}>
+                        <strong>{report.scorecard.overallPct}%</strong>
+                        <span>Weighted score · not course completion</span>
+                      </div>
+                      {[
+                        ["Attendance", report.metrics.attendancePct],
+                        ["Session review", report.metrics.watchPct],
+                        ["Quiz score", report.metrics.quizPct],
+                        ["Coding score", report.metrics.codingPct],
+                      ].map(([label, value]) => (
+                        <div className={styles.metric} key={label}>
+                          <div>
+                            <span>{label}</span>
+                            <strong>{value}%</strong>
+                          </div>
+                          <progress aria-label={String(label)} max={100} value={Number(value)} />
+                        </div>
+                      ))}
+                      <Link href="/progress" className={styles.secondaryLink}>
+                        View full progress →
+                      </Link>
+                    </>
+                  ) : (
+                    <p>Your scorecard is not available yet.</p>
+                  )}
+                </article>
+              </div>
+              <section className={styles.assessments} aria-labelledby="work-title">
+                <div className={styles.sectionHeading}>
+                  <h3 id="work-title">Assessments & practice</h3>
+                  <span>{assignments.length} shown</span>
+                </div>
+                {assignments.length ? (
+                  assignments.map((assignment) => {
+                    const submission = assignment.submissions[0];
+                    return (
+                      <Link
+                        className={styles.assignment}
+                        href={`/assignments/${assignment.id}`}
+                        key={assignment.id}
+                      >
+                        <div>
+                          <span className="tag">{assignment.type}</span>
+                          <h4>{assignment.title}</h4>
+                          <span>
+                            {assignment.dueAt ? `Due ${date(assignment.dueAt)}` : "Self-paced"}
+                          </span>
+                        </div>
+                        <span className={styles.submission}>
+                          {submission
+                            ? `${submission.status.replaceAll("_", " ")}${submission.score !== null ? ` · ${Number(submission.score)}%` : ""}`
+                            : "Not submitted"}
+                          <span aria-hidden="true"> ↗</span>
+                        </span>
+                      </Link>
+                    );
+                  })
+                ) : (
+                  <p>No published assessments yet. Your coach will add practice here.</p>
+                )}
+              </section>
+            </>
+          )}
+        </section>
+      )}
+      <p className={styles.timezone}>
+        Times shown in {user.timezone}. <Link href="/settings">Change timezone</Link>
+      </p>
+    </div>
   );
 }
