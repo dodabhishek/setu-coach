@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
 import { FeedbackForm } from "./feedback-form";
+import { DisputeForm } from "@/app/assignments/[id]/history/dispute-form";
 
 export const dynamic = "force-dynamic";
 export default async function AssignmentReviewPage({
@@ -25,6 +26,7 @@ export default async function AssignmentReviewPage({
       submissions: {
         orderBy: { submittedAt: "desc" },
         include: {
+          disputes: { orderBy: { createdAt: "desc" } },
           user: { select: { name: true } },
           feedback: { orderBy: { createdAt: "desc" }, select: { id: true, body: true } },
         },
@@ -60,6 +62,18 @@ export default async function AssignmentReviewPage({
               </p>
             ))}
             <FeedbackForm submissionId={submission.id} />
+            {submission.disputes.map((dispute) => (
+              <div key={dispute.id}>
+                <h4>Grade review: {dispute.status}</h4>
+                <p style={{ whiteSpace: "pre-wrap" }}>{dispute.reason}</p>
+                {dispute.resolution && (
+                  <p style={{ whiteSpace: "pre-wrap" }}>Resolution: {dispute.resolution}</p>
+                )}
+                {dispute.status === "OPEN" && user.role !== "TA" && (
+                  <DisputeForm disputeId={dispute.id} />
+                )}
+              </div>
+            ))}
           </article>
         ))}
       </section>

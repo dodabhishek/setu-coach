@@ -15,6 +15,6 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [x] Learner scorecards/attendance history and paginated coach below-threshold view, with scoring/completion configuration
 - [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)
 - [x] Certificate library, SVG download, and public verification UI
-- [ ] Grading (staff feedback, learner attempt history, and feedback notifications implemented; grade changes and disputes remain)
+- [x] Staff feedback, learner attempt history, grade disputes/resolution with optional corrected scores, and inbox notifications
 - [ ] Account management (profile/timezone settings and sign-out UI implemented; MFA/password recovery remain)
 - [ ] Integration/E2E tests and deployment verification
