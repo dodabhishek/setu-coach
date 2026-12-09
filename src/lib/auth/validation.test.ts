@@ -18,5 +18,6 @@ describe("auth request validation", () => {
       true,
     );
     expect(profileSchema.safeParse({ name: "", timezone: "Asia/Kolkata" }).success).toBe(false);
+    expect(profileSchema.safeParse({ name: "Learner", timezone: "Made/Up" }).success).toBe(false);
   });
 });
