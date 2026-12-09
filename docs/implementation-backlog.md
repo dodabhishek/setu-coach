@@ -13,7 +13,7 @@ Continue through small PRs; merge after required CI passes. This checklist track
 - [ ] External coding worker, durable jobs/tokens, results and safe recovery
 - [ ] Final coding submissions, hidden tests and learner result screens
 - [ ] Scorecards, attendance history and at-risk learner views
-- [ ] Notification inbox, preferences and email delivery
+- [ ] Notifications (inbox/read controls/preferences UI implemented; event integration and email delivery remain)
 - [ ] Certificate view/download and public verification UI
 - [ ] Grading feedback and disputes
 - [ ] MFA, recovery and account settings

@@ -91,7 +91,7 @@ export default async function DashboardPage() {
           <Link href="/sessions" className="icon-link">
             All classes
           </Link>
-          <Link href="/dashboard" className="icon-link" aria-label="Notifications">
+          <Link href="/notifications" className="icon-link" aria-label="Notifications">
             Notifications{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
           </Link>
         </div>
