@@ -131,6 +131,33 @@ p {
   padding: 10px 12px;
   margin: 8px 0;
 }
+.ops-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.stat-card {
+  background: white;
+  border: 1px solid #e4e9ed;
+  border-radius: 16px;
+  padding: 20px;
+}
+.stat-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.stat-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 2rem;
+}
+@media (max-width: 800px) {
+  .ops-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .dashboard-shell {
   max-width: 1120px;
   margin: 0 auto;
