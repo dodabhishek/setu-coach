@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { filterCatalog } from "@/lib/cohorts/catalog-filter";
 import styles from "../catalog.module.css";
+import { DetailDialog } from "@/app/detail-dialog";
 
 type Cohort = {
   id: string;
@@ -77,19 +78,36 @@ export function CohortList({
       <div className={styles.grid}>
         {visible.map((cohort) => (
           <article className={styles.card} key={cohort.id}>
-            <span className={styles.badge}>{cohort.status.replaceAll("_", " ")}</span>
-            <h3>{cohort.name}</h3>
-            <p>{cohort.courseTitle}</p>
-            <p>{cohort.dates}</p>
-            <p>
-              <strong>{cohort.learners}</strong> enrolled · <strong>{cohort.sessions}</strong>{" "}
-              sessions
-            </p>
-            <p>
-              {cohort.capacity === null
-                ? "Unlimited capacity"
-                : `${cohort.occupied} of ${cohort.capacity} places reserved`}
-            </p>
+            <DetailDialog
+              title={cohort.name}
+              trigger={
+                <>
+                  <span className={styles.badge}>{cohort.status.replaceAll("_", " ")}</span>
+                  <h3>{cohort.name}</h3>
+                  <p>{cohort.courseTitle}</p>
+                  <p>{cohort.dates}</p>
+                  <span className="detail-card-hint">
+                    View cohort details <span aria-hidden="true">↗</span>
+                  </span>
+                </>
+              }
+            >
+              <p>
+                {cohort.courseTitle} · {cohort.dates}
+              </p>
+              <p>
+                <strong>{cohort.learners}</strong> enrolled · <strong>{cohort.sessions}</strong>{" "}
+                sessions
+              </p>
+              <p>
+                {cohort.capacity === null
+                  ? "Unlimited capacity"
+                  : `${cohort.occupied} of ${cohort.capacity} places reserved`}
+              </p>
+              <Link className="button" href={`/admin/cohorts/${cohort.id}`}>
+                Open cohort workspace →
+              </Link>
+            </DetailDialog>
             <div className={styles.cardFooter}>
               <span>Active and pending learners reserve places</span>
               <Link href={`/admin/cohorts/${cohort.id}`}>Manage cohort →</Link>
