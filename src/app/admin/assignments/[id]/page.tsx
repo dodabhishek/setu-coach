@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/request";
 import { prisma } from "@/lib/prisma";
+import { FeedbackForm } from "./feedback-form";
 
 export const dynamic = "force-dynamic";
 export default async function AssignmentReviewPage({
@@ -23,7 +24,10 @@ export default async function AssignmentReviewPage({
       cohort: { select: { name: true } },
       submissions: {
         orderBy: { submittedAt: "desc" },
-        include: { user: { select: { name: true } } },
+        include: {
+          user: { select: { name: true } },
+          feedback: { orderBy: { createdAt: "desc" }, select: { id: true, body: true } },
+        },
       },
     },
   });
@@ -50,6 +54,12 @@ export default async function AssignmentReviewPage({
             <time>{submission.submittedAt.toISOString()}</time>
             {submission.code && <pre>{submission.code}</pre>}
             {submission.answers && <pre>{JSON.stringify(submission.answers, null, 2)}</pre>}
+            {submission.feedback.map((feedback) => (
+              <p key={feedback.id} style={{ whiteSpace: "pre-wrap" }}>
+                {feedback.body}
+              </p>
+            ))}
+            <FeedbackForm submissionId={submission.id} />
           </article>
         ))}
       </section>
