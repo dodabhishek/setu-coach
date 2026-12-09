@@ -80,6 +80,57 @@ p {
   padding: 48px;
   box-shadow: 0 12px 40px rgb(23 32 42 / 8%);
 }
+.auth-shell {
+  min-height: 80vh;
+  display: grid;
+  place-items: center;
+}
+.auth-card {
+  width: min(100%, 480px);
+  background: white;
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 12px 40px rgb(23 32 42 / 8%);
+}
+.auth-card h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+}
+.auth-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+.auth-form label {
+  font-weight: 700;
+  margin-top: 8px;
+}
+.auth-form input {
+  width: 100%;
+  border: 1px solid #cbd5da;
+  border-radius: 10px;
+  padding: 13px 14px;
+  font: inherit;
+}
+.auth-form input:focus {
+  outline: 3px solid rgb(15 118 110 / 20%);
+  border-color: var(--accent);
+}
+.auth-form .button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.auth-form .button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.form-error {
+  color: #b42318;
+  background: #fff1f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
 .dashboard-shell {
   max-width: 1120px;
   margin: 0 auto;
