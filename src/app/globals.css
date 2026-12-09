@@ -258,6 +258,101 @@ p {
 .assignment-list {
   margin-top: 18px;
 }
+.assignment-row:hover {
+  color: var(--accent);
+}
+.assignment-row h3 {
+  color: var(--ink);
+}
+.assignment-page {
+  margin-top: 24px;
+  max-width: 1120px;
+}
+.assignment-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-end;
+  margin: 20px 0 28px;
+}
+.assignment-heading h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  margin: 8px 0;
+}
+.coding-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+}
+.coding-prompt,
+.coding-editor {
+  border: 1px solid #e4e9ed;
+  border-radius: 14px;
+  padding: 20px;
+}
+.coding-prompt h2 {
+  margin-top: 0;
+}
+.coding-prompt h2:not(:first-child) {
+  margin-top: 28px;
+}
+.coding-statement {
+  white-space: pre-wrap;
+}
+.coding-editor {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  background: #17202a;
+  color: white;
+}
+.coding-editor label {
+  font-weight: 700;
+}
+.coding-editor textarea {
+  min-height: 420px;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #42505b;
+  border-radius: 8px;
+  padding: 14px;
+  color: #f5f7f8;
+  background: #0e151b;
+  font:
+    0.92rem/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.coding-editor textarea:focus {
+  outline: 3px solid rgb(159 225 213 / 25%);
+  border-color: #9fe1d5;
+}
+.coding-editor .form-error {
+  margin: 0;
+}
+.coding-editor .notice {
+  margin: 0;
+}
+.test-case-list {
+  display: grid;
+  gap: 10px;
+}
+.test-case {
+  display: grid;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f5f7f8;
+}
+.test-case code {
+  white-space: pre-wrap;
+}
+@media (max-width: 800px) {
+  .coding-layout {
+    grid-template-columns: 1fr;
+  }
+}
 .assignment-row {
   display: flex;
   justify-content: space-between;
