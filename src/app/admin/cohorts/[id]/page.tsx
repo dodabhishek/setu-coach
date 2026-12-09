@@ -6,6 +6,7 @@ import { SessionForm } from "./session-form";
 import { EnrollmentRoster } from "./enrollment-roster";
 import { SessionActions } from "./session-actions";
 import { CatalogEditor } from "../../catalog-editor";
+import { InviteForm } from "./invite-form";
 
 export const dynamic = "force-dynamic";
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
@@ -112,6 +113,7 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
           enrollments={cohort.enrollments}
           canManage={user.role !== "TA" && cohort.status !== "ARCHIVED"}
         />
+        {user.role !== "TA" && cohort.status !== "ARCHIVED" && <InviteForm cohortId={id} />}
       </section>
     </main>
   );
