@@ -21,8 +21,7 @@ export default async function CohortsPage({
     );
   const [courses, cohorts] = await Promise.all([
     prisma.course.findMany({
-      where: { status: { not: "ARCHIVED" } },
-      select: { id: true, title: true },
+      select: { id: true, title: true, status: true },
       orderBy: { title: "asc" },
     }),
     prisma.cohort.findMany({
@@ -77,7 +76,7 @@ export default async function CohortsPage({
       {user.role !== "TA" && (
         <details className={styles.create}>
           <summary>Create a cohort</summary>
-          <CohortForm courses={courses} />
+          <CohortForm courses={courses.filter((item) => item.status !== "ARCHIVED")} />
         </details>
       )}
       {user.role === "TA" && (

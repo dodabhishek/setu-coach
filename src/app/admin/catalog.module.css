@@ -28,6 +28,9 @@
 .quickActions a {
   margin: 0;
 }
+.quickActions :global(.button) {
+  color: white;
+}
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
