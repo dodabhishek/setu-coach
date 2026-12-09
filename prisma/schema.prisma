@@ -150,6 +150,7 @@ model Cohort {
   scorecardConfig ScorecardConfig?
   completionConfig CompletionConfig?
   certificates    Certificate[]
+  productMappings EnrollmentProductMapping[]
   @@index([courseId, status])
 }
 
@@ -188,6 +189,18 @@ model CohortEnrollment {
   @@unique([cohortId, userId])
   @@index([cohortId, status])
   @@index([userId, status])
+}
+
+model EnrollmentProductMapping {
+  id         String   @id @default(cuid())
+  provider   String
+  productId  String
+  cohortId   String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  cohort     Cohort   @relation(fields: [cohortId], references: [id], onDelete: Restrict)
+  @@unique([provider, productId])
+  @@index([cohortId, isActive])
 }
 
 model LearningSession {
