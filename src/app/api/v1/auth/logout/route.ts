@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { hashSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import { hashSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 
 export async function POST() {
   const cookieStore = await cookies();
@@ -14,6 +14,10 @@ export async function POST() {
   }
 
   const response = NextResponse.json({ status: "ok" });
-  response.cookies.set(SESSION_COOKIE, "", { httpOnly: true, expires: new Date(0), path: "/" });
+  response.cookies.set(SESSION_COOKIE, "", {
+    ...sessionCookieOptions(),
+    maxAge: 0,
+    expires: new Date(0),
+  });
   return response;
 }

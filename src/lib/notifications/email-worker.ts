@@ -40,7 +40,11 @@ export async function processEmail(provider: ReturnType<typeof createEmailProvid
       where: owned,
       data: { status: "ACCEPTED", acceptedAt: new Date() },
     });
-  } catch {
+  } catch (error) {
+    console.error(
+      `Email delivery failed for job ${job.id}:`,
+      error instanceof Error ? error.message : "unknown provider error",
+    );
     await prisma.emailJob.updateMany({
       where: owned,
       data: {

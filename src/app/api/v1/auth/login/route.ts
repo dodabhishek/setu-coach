@@ -13,6 +13,7 @@ import { Prisma } from "@prisma/client";
 import { requiresMfa } from "@/lib/auth/mfa";
 import { hashSessionToken } from "@/lib/auth/session";
 import { sealText } from "@/lib/security/sealed-text";
+import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from "@/lib/auth/rate-limit";
 
 export async function POST(request: Request) {
   let input: unknown;
@@ -25,13 +26,32 @@ export async function POST(request: Request) {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
 
-  const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+  const email = parsed.data.email.toLowerCase();
+  try {
+    if (await isLoginBlocked(email)) {
+      return NextResponse.json({ error: "too_many_attempts" }, { status: 429 });
+    }
+  } catch {
+    return NextResponse.json({ error: "login_unavailable" }, { status: 503 });
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } });
   if (
     !user?.isActive ||
     !user.passwordHash ||
     !verifyPassword(parsed.data.password, user.passwordHash)
   ) {
+    try {
+      await recordLoginFailure(email);
+    } catch {
+      return NextResponse.json({ error: "login_unavailable" }, { status: 503 });
+    }
     return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
+  }
+  try {
+    await clearLoginFailures(email);
+  } catch {
+    return NextResponse.json({ error: "login_unavailable" }, { status: 503 });
   }
   if (!user.emailVerifiedAt)
     return NextResponse.json({ error: "email_unverified" }, { status: 403 });

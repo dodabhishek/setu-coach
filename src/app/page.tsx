@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getCurrentUser } from "@/lib/auth/request";
 import LogoutButton from "./logout-button";
 import AuthModal from "./auth-modal";
@@ -37,10 +38,14 @@ export default async function Home() {
       </a>
       <header className="site-header">
         <Link className="site-logo" href="/" aria-label="SetuCoach home">
-          <span className="logo-mark" aria-hidden="true">
-            S
-          </span>
-          <span>SetuCoach</span>
+          <Image
+            className="logo-image"
+            src="/setucoach-logo.png"
+            alt=""
+            width={190}
+            height={120}
+            priority
+          />
         </Link>
         <nav className="site-nav" aria-label="Main navigation">
           <a href="#method">The method</a>
@@ -238,10 +243,13 @@ export default async function Home() {
 
       <footer className="site-footer">
         <div className="footer-brand">
-          <span className="logo-mark" aria-hidden="true">
-            S
-          </span>
-          <span>SetuCoach</span>
+          <Image
+            className="footer-logo-image"
+            src="/setucoach-logo.png"
+            alt=""
+            width={190}
+            height={120}
+          />
         </div>
         <p>Learning with structure, finishing with confidence.</p>
         <div className="footer-links">

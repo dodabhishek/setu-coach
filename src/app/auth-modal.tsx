@@ -31,10 +31,11 @@ export default function AuthModal({
 
   async function submitSignup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setBusy(true);
     setError("");
     setMessage("");
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
     try {
       const response = await fetch("/api/v1/auth/signup", {
         method: "POST",
@@ -48,7 +49,7 @@ export default function AuthModal({
             : "Signup is unavailable. Try again.",
         );
       setMessage("Check your inbox. Your verification link is valid for 24 hours.");
-      event.currentTarget.reset();
+      form.reset();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Signup failed.");
     } finally {
@@ -58,10 +59,11 @@ export default function AuthModal({
 
   async function submitCoachApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setBusy(true);
     setError("");
     setMessage("");
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
     try {
       const response = await fetch("/api/v1/coach-applications", {
         method: "POST",
@@ -70,7 +72,7 @@ export default function AuthModal({
       });
       if (!response.ok) throw new Error("We could not submit your application. Try again.");
       setMessage("Application received. A SetuCoach administrator will review it and contact you.");
-      event.currentTarget.reset();
+      form.reset();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Application failed.");
     } finally {
@@ -122,6 +124,16 @@ export default function AuthModal({
                 Password
                 <input
                   name="password"
+                  type="password"
+                  required
+                  minLength={12}
+                  autoComplete="new-password"
+                />
+              </label>
+              <label>
+                Confirm password
+                <input
+                  name="confirmPassword"
                   type="password"
                   required
                   minLength={12}

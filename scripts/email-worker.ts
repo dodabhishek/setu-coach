@@ -1,6 +1,10 @@
+import { loadEnvConfig } from "@next/env";
 import { createEmailProvider } from "../src/lib/notifications/email";
 import { processEmail } from "../src/lib/notifications/email-worker";
 import { prisma } from "../src/lib/prisma";
+
+loadEnvConfig(process.cwd());
+
 async function main() {
   const key = process.env.EMAIL_PROVIDER_TOKEN;
   const sender = process.env.EMAIL_FROM;
