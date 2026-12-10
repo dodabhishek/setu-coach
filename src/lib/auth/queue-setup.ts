@@ -28,6 +28,10 @@ export async function queuePasswordSetup(
     },
   });
   if (recent >= 3) return false;
+  await tx.authChallenge.updateMany({
+    where: { userId, type: "PASSWORD_RESET", consumedAt: null },
+    data: { consumedAt: new Date() },
+  });
   const token = randomBytes(32).toString("base64url");
   const challenge = await tx.authChallenge.create({
     data: {

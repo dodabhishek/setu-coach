@@ -972,6 +972,18 @@ p {
   font-weight: 800;
   letter-spacing: -0.03em;
 }
+.logo-image {
+  display: block;
+  width: 170px;
+  height: 58px;
+  object-fit: contain;
+}
+.footer-logo-image {
+  display: block;
+  width: 150px;
+  height: 50px;
+  object-fit: contain;
+}
 .logo-mark {
   display: grid;
   width: 34px;
@@ -2964,6 +2976,14 @@ p {
   width: 32px;
   height: 32px;
   box-shadow: 0 5px 12px rgb(15 118 110 / 20%);
+}
+.brand-image {
+  display: block;
+  width: 46px;
+  height: 32px;
+  border-radius: 0;
+  object-fit: contain;
+  box-shadow: none;
 }
 .sidebar-nav {
   display: grid;

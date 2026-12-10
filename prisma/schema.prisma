@@ -138,6 +138,16 @@ model AuthChallenge {
   @@index([userId, type, expiresAt])
 }
 
+model AuthRateLimit {
+  id               String   @id @default(cuid())
+  keyHash          String   @unique
+  windowStartedAt  DateTime
+  failures         Int      @default(0)
+  blockedUntil     DateTime?
+  updatedAt        DateTime @updatedAt
+  @@index([blockedUntil])
+}
+
 model Course {
   id          String        @id @default(cuid())
   title       String

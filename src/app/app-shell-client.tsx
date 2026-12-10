@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import type { NavigationItem, NavigationRole } from "@/lib/navigation";
@@ -68,9 +69,13 @@ export default function AppShellClient({ children, items, unreadCount, user }: P
             <span />
           </button>
           <Link className="brand" href={user.role === "STUDENT" ? "/dashboard" : "/admin"}>
-            <span className="brand-mark" aria-hidden="true">
-              S
-            </span>
+            <Image
+              className="brand-image"
+              src="/setucoach-mark.png"
+              alt=""
+              width={46}
+              height={32}
+            />
             <strong>SetuCoach</strong>
           </Link>
           <Link className="mobile-profile" href="/settings" aria-label="Open account settings">
@@ -125,9 +130,13 @@ function ApplicationSidebar({
               href={user.role === "STUDENT" ? "/dashboard" : "/admin"}
               onClick={onClose}
             >
-              <span className="brand-mark" aria-hidden="true">
-                S
-              </span>
+              <Image
+                className="brand-image"
+                src="/setucoach-mark.png"
+                alt=""
+                width={46}
+                height={32}
+              />
               <span>
                 <strong>SetuCoach</strong>
                 <small>

@@ -34,6 +34,7 @@ describe("single-use password resets", () => {
         data: expect.objectContaining({ passwordHash: expect.stringMatching(/^scrypt\$/) }),
       }),
     );
+    expect(tx.user.update.mock.calls[0][0].data).not.toHaveProperty("emailVerifiedAt");
     expect(tx.appSession.updateMany).toHaveBeenCalledWith({
       where: { userId: "u1", revokedAt: null },
       data: { revokedAt: expect.any(Date) },

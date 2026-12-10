@@ -3,13 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth/password";
 import { authOrigin, queueEmailVerification } from "@/lib/auth/verification";
-import { z } from "zod";
-
-const schema = z.object({
-  name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(320),
-  password: z.string().min(12).max(128),
-});
+import { signupSchema } from "@/lib/auth/validation";
 
 export async function POST(request: Request) {
   let input: unknown;
@@ -18,7 +12,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
-  const parsed = schema.safeParse(input);
+  const parsed = signupSchema.safeParse(input);
   if (!parsed.success) return NextResponse.json({ error: "invalid_signup" }, { status: 400 });
   const email = parsed.data.email.toLowerCase();
   try {

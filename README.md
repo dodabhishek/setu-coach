@@ -16,6 +16,19 @@ through GitHub Issues using short-lived branches and pull requests.
 4. Run `npm run db:generate` and `npm run db:validate`.
 5. Start the app with `npm run dev`.
 
+## Email worker
+
+Run the durable email worker in a second terminal:
+
+```bash
+npm run worker:email
+```
+
+The worker loads `.env` automatically, polls queued verification and recovery emails, and must
+remain running while testing signup or password recovery. A provider-accepted email is not
+guaranteed to appear in the inbox immediately; check the provider dashboard and spam folder if the
+worker reports acceptance.
+
 ## Demo learner dashboard
 
 After applying the Prisma schema to a local PostgreSQL database and creating the local test student,

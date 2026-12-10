@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       if (!used.count) throw new Error("invalid_reset");
       await tx.user.update({
         where: { id: challenge.userId },
-        data: { passwordHash: hashPassword(parsed.data.password), emailVerifiedAt: new Date() },
+        data: { passwordHash: hashPassword(parsed.data.password) },
       });
       await tx.appSession.updateMany({
         where: { userId: challenge.userId, revokedAt: null },

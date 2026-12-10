@@ -20,6 +20,7 @@ describe("logout session revocation", () => {
     });
     expect(response.headers.get("set-cookie")).toContain("Expires=Thu, 01 Jan 1970");
     expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+    expect(response.headers.get("set-cookie")).toContain("SameSite=lax");
   });
 
   it("is idempotent without an authenticated cookie", async () => {
