@@ -7,7 +7,7 @@ import { scorecardConfigSchema } from "@/lib/progress/validation";
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   const { id: cohortId } = await context.params;

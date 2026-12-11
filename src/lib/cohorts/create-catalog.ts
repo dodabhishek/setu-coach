@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { cohortSchema, courseSchema } from "./validation";
 
 export async function createCatalog(request: Request, kind: "course" | "cohort") {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   let input: unknown;
   try {

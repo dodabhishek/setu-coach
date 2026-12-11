@@ -23,7 +23,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.user.mockResolvedValue({ role: "COACH", name: "Teacher" });
+  mocks.user.mockResolvedValue({ role: "SUPER_ADMIN", name: "Owner" });
   for (const count of [
     mocks.courseCount,
     mocks.cohortCount,
@@ -41,8 +41,8 @@ describe("teacher overview", () => {
     expect(html).toContain("Manage courses");
     expect(html).not.toContain("Learner view");
   });
-  it("does not offer TA authoring or course management", async () => {
-    mocks.user.mockResolvedValue({ role: "TA", name: "Teaching assistant" });
+  it("denies students the administrative workspace", async () => {
+    mocks.user.mockResolvedValue({ role: "STUDENT", name: "Learner" });
     const html = renderToStaticMarkup(await AdminPage());
     expect(html).not.toContain("Create assessment");
     expect(html).not.toContain("Manage courses");

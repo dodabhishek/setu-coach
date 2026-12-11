@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
   const user = await getCurrentUser();
-  if (!user || !["SUPER_ADMIN", "COACH"].includes(user.role)) {
+  if (!user || user.role !== "SUPER_ADMIN") {
     return (
       <main className="shell">
         <h1>Access restricted.</h1>
@@ -36,7 +36,7 @@ export default async function CoursesPage() {
         <p>Create learning content, organize cohorts, and prepare courses for publication.</p>
       </header>
       <section aria-label="Course management">
-        <CourseManager courses={courses} canPublish={user.role === "SUPER_ADMIN"} />
+        <CourseManager courses={courses} canPublish={true} />
       </section>
     </div>
   );

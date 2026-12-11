@@ -22,7 +22,12 @@ export async function POST(request: Request) {
         const existing = await tx.user.findUnique({ where: { email } });
         if (existing) throw new Error("email_taken");
         const user = await tx.user.create({
-          data: { name: parsed.data.name, email, passwordHash: hashPassword(parsed.data.password) },
+          data: {
+            name: parsed.data.name,
+            email,
+            passwordHash: hashPassword(parsed.data.password),
+            role: "STUDENT",
+          },
         });
         await queueEmailVerification(tx, user.id, user.email, user.name, base);
       },

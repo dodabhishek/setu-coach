@@ -7,7 +7,7 @@ import { cohortSchema, courseSchema } from "./validation";
 
 const lifecycle = z.object({ status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]) }).strict();
 export async function updateCatalog(request: Request, id: string, kind: "course" | "cohort") {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   let input: unknown;
   try {

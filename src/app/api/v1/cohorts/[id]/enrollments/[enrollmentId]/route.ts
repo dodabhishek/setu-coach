@@ -9,7 +9,7 @@ const schema = z.object({ status: z.enum(["ACTIVE", "SUSPENDED", "WITHDRAWN"]) }
 type Context = { params: Promise<{ id: string; enrollmentId: string }> };
 
 export async function PATCH(request: Request, context: Context) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   let input: unknown;
   try {

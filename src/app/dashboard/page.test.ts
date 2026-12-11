@@ -47,7 +47,7 @@ describe("student dashboard rendering", () => {
     expect(mocks.dashboard).not.toHaveBeenCalled();
   });
   it("sends staff to the teaching dashboard", async () => {
-    mocks.user.mockResolvedValue({ role: "COACH" });
+    mocks.user.mockResolvedValue({ role: "SUPER_ADMIN" });
     await expect(render()).rejects.toThrow("redirect:/admin");
     expect(mocks.dashboard).not.toHaveBeenCalled();
   });

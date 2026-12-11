@@ -68,8 +68,8 @@ describe("assignment read boundary", () => {
     db.enrollment.mockResolvedValue({ status: "PENDING" });
     expect((await get()).status).toBe(403);
   });
-  it("allows staff to preview answers", async () => {
-    db.user.mockResolvedValue({ id: "coach", role: "COACH" });
+  it("allows the Super Admin to preview answers", async () => {
+    db.user.mockResolvedValue({ id: "admin", role: "SUPER_ADMIN" });
     expect((await (await get()).json()).assignment.quiz.questions[0].correctIndex).toBe(1);
   });
   it("never exposes hidden coding tests or expected outputs to students", async () => {

@@ -8,7 +8,7 @@ import { loadLearnerProgress } from "@/lib/progress/load";
 import { queueLearningEmail } from "@/lib/notifications/email";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   let input: unknown;
   try {

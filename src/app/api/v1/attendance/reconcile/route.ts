@@ -6,7 +6,7 @@ import { reconcileParticipants } from "@/lib/attendance/reconcile";
 import { reconcileSchema } from "@/lib/attendance/validation";
 
 export async function POST(request: Request) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH, Role.TA]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   let input: unknown;

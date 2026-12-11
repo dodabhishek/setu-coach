@@ -17,7 +17,7 @@ const request = (status: string) =>
   new Request("http://localhost", { method: "PATCH", body: JSON.stringify({ status }) });
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.user.mockResolvedValue({ id: "coach", role: "COACH" });
+  mocks.user.mockResolvedValue({ id: "admin", role: "SUPER_ADMIN" });
   mocks.cohort.mockResolvedValue({ status: "PUBLISHED", capacity: 2 });
   mocks.current.mockResolvedValue({ id: "e1", status: "PENDING" });
   mocks.count.mockResolvedValue(1);
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 describe("roster authorization and capacity", () => {
-  it.each([null, "STUDENT", "TA"])("denies enrollment changes for %s", async (role) => {
+  it.each([null, "STUDENT"])("denies enrollment changes for %s", async (role) => {
     mocks.user.mockResolvedValue(role ? { role } : null);
     expect((await PATCH(request("ACTIVE"), context)).status).toBe(403);
     expect(mocks.transaction).not.toHaveBeenCalled();
@@ -49,7 +49,7 @@ describe("roster authorization and capacity", () => {
       where: { cohortId: "cohort-1", id: { not: "e1" }, status: { in: ["ACTIVE", "PENDING"] } },
     });
     expect(mocks.audit).toHaveBeenCalledWith({
-      data: expect.objectContaining({ action: "enrollment.status_changed", actorId: "coach" }),
+      data: expect.objectContaining({ action: "enrollment.status_changed", actorId: "admin" }),
     });
   });
   it("blocks waitlist approval when reserved capacity is full", async () => {

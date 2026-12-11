@@ -10,6 +10,17 @@ export const courseSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .max(80),
   description: z.string().trim().max(5000).optional(),
+  category: z.string().trim().max(120).optional(),
+  level: z.string().trim().max(60).optional(),
+  targetAudience: z.string().trim().max(2000).optional(),
+  prerequisites: z.string().trim().max(2000).optional(),
+  durationMinutes: z.number().int().min(0).max(100000).optional(),
+  priceCents: z.number().int().min(0).max(100000000).optional(),
+  originalPriceCents: z.number().int().min(0).max(100000000).nullable().optional(),
+  learningOutcomes: z.array(z.string().trim().min(1).max(300)).max(30).optional(),
+  thumbnailUrl: z.string().url().max(2000).nullable().optional(),
+  featured: z.boolean().optional(),
+  bestseller: z.boolean().optional(),
 });
 
 export const cohortSchema = z

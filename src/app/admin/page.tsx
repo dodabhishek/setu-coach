@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/request";
 import styles from "./catalog.module.css";
@@ -8,14 +7,13 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const user = await getCurrentUser();
-  const staffRoles: Role[] = [Role.SUPER_ADMIN, Role.COACH, Role.TA];
-  if (!user || !staffRoles.includes(user.role)) {
+  if (!user || user.role !== "SUPER_ADMIN") {
     return (
       <main className="shell">
         <section className="empty-state">
           <span className="eyebrow">SetuCoach operations</span>
           <h1>Access restricted.</h1>
-          <p>This workspace is available to coaches, teaching assistants, and administrators.</p>
+          <p>This workspace is available to the SetuCoach Super Admin.</p>
           <Link className="button" href="/dashboard">
             Return to dashboard
           </Link>
@@ -82,12 +80,12 @@ export default async function AdminPage() {
           <Link href="/admin/cohorts" className="icon-link">
             Manage cohorts
           </Link>
-          {(user.role === Role.SUPER_ADMIN || user.role === Role.COACH) && (
+          {user.role === "SUPER_ADMIN" && (
             <Link href="/admin/courses" className="icon-link">
               Manage courses
             </Link>
           )}
-          {user.role !== Role.TA && (
+          {user.role === "SUPER_ADMIN" && (
             <Link href="/admin/assignments/new" className="button">
               Create assessment
             </Link>

@@ -15,7 +15,7 @@ export default async function CohortProgressPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const actor = await getCurrentUser();
-  if (!actor || !["SUPER_ADMIN", "COACH", "TA"].includes(actor.role))
+  if (!actor || actor.role !== "SUPER_ADMIN")
     return (
       <main className="shell">
         <h1>Access restricted.</h1>
@@ -55,7 +55,7 @@ export default async function CohortProgressPage({
           Below-target labels compare current progress with the cohort completion thresholds. They
           are a prompt to check in with a learner, not a prediction.
         </p>
-        {actor.role !== "TA" && (
+        {actor.role === "SUPER_ADMIN" && (
           <ProgressConfig
             cohortId={id}
             weights={{
@@ -79,7 +79,7 @@ export default async function CohortProgressPage({
             report && (
               <article key={userId} className="authoring-card">
                 <h3>{user.name}</h3>
-                {actor.role !== "TA" && (
+                {actor.role === "SUPER_ADMIN" && (
                   <CertificateControls
                     cohortId={id}
                     userId={userId}

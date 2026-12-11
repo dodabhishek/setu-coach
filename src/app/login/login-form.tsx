@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authenticatedDestination } from "@/lib/auth/client-session";
 
-export default function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
+export default function LoginForm({
+  onSuccess,
+  returnTo,
+}: {
+  onSuccess?: () => void | Promise<void>;
+  returnTo?: string | null;
+} = {}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,12 +50,10 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}
         setPassword("");
         return;
       }
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        router.replace(await authenticatedDestination());
-        router.refresh();
-      }
+      const destination = await authenticatedDestination(fetch, returnTo);
+      await onSuccess?.();
+      router.replace(destination as never);
+      router.refresh();
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Sign-in failed");
     } finally {

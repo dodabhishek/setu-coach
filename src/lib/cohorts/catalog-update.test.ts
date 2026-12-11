@@ -21,8 +21,8 @@ describe("catalog editing permissions", () => {
       ).status,
     ).toBe(403);
   });
-  it("does not allow coaches to publish or archive", async () => {
-    vi.mocked(requireRole).mockResolvedValue({ id: "coach", role: "COACH" } as NonNullable<
+  it("requires the Super Admin to publish or archive", async () => {
+    vi.mocked(requireRole).mockResolvedValue({ id: "student", role: "STUDENT" } as NonNullable<
       Awaited<ReturnType<typeof requireRole>>
     >);
     const { prisma } = await import("@/lib/prisma");

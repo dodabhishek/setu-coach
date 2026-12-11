@@ -12,12 +12,12 @@ describe("MFA session enforcement", () => {
       revokedAt: null,
       expiresAt: new Date(Date.now() + 60000),
       mfaVerifiedAt: null,
-      user: { isActive: true, role: "COACH", mfaEnabled: false },
+      user: { isActive: true, role: "SUPER_ADMIN", mfaEnabled: false },
     } as never);
     expect(await getCurrentUser()).toBeNull();
   });
   it("accepts verified active staff sessions", async () => {
-    const user = { id: "staff", isActive: true, role: "COACH", mfaEnabled: false };
+    const user = { id: "admin", isActive: true, role: "SUPER_ADMIN", mfaEnabled: false };
     vi.mocked(prisma.appSession.findUnique).mockResolvedValue({
       revokedAt: null,
       expiresAt: new Date(Date.now() + 60000),

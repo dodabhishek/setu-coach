@@ -16,11 +16,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "prisma generate",
+    "db:bootstrap-super-admin": "tsx scripts/bootstrap-super-admin.ts",
     "db:seed:demo": "tsx scripts/seed-demo-dashboard.ts",
     "verify:catalog": "tsx scripts/verify-catalog-flow.ts",
     "verify:assessments": "tsx scripts/verify-assessment-flow.ts",
     "verify:sessions": "tsx scripts/verify-session-progress.ts",
     "db:validate": "prisma validate",
+    "db:apply:features": "node scripts/apply-feature-db-changes.mjs",
     "db:migrate": "prisma migrate dev"
   },
   "dependencies": {

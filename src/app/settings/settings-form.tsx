@@ -46,7 +46,7 @@ export function SettingsForm({
     setMessage("");
     try {
       await endSession();
-      router.replace("/login");
+      router.replace("/");
       router.refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not sign out.");

@@ -4,6 +4,7 @@ import { getNavigationItems } from "./navigation";
 describe("getNavigationItems", () => {
   it("shows learner destinations without staff-only links", () => {
     expect(getNavigationItems("STUDENT").map((item) => item.href)).toEqual([
+      "/marketplace",
       "/dashboard",
       "/sessions",
       "/assignments",
@@ -14,21 +15,20 @@ describe("getNavigationItems", () => {
     ]);
   });
 
-  it("shows operations destinations for staff", () => {
-    expect(getNavigationItems("COACH").map((item) => item.href)).toEqual([
+  it("shows all operations destinations for the Super Admin", () => {
+    expect(getNavigationItems("SUPER_ADMIN").map((item) => item.href)).toEqual([
       "/admin",
       "/admin/cohorts",
       "/admin/assignments",
       "/admin/courses",
-      "/settings",
-    ]);
-  });
-
-  it("keeps TA navigation scoped to the areas it can access", () => {
-    expect(getNavigationItems("TA").map((item) => item.href)).toEqual([
-      "/admin",
-      "/admin/cohorts",
-      "/admin/assignments",
+      "/admin/students",
+      "/admin/enrollments",
+      "/admin/analytics",
+      "/admin/orders",
+      "/admin/audit-logs",
+      "/admin/question-bank",
+      "/admin/reports",
+      "/admin/announcements",
       "/settings",
     ]);
   });

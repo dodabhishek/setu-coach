@@ -62,7 +62,7 @@ describe("recording progress API", () => {
   it("rejects unauthenticated and staff requests", async () => {
     mocks.user.mockResolvedValue(null);
     expect((await POST(request(8), context)).status).toBe(401);
-    mocks.user.mockResolvedValue({ role: "COACH" });
+    mocks.user.mockResolvedValue({ role: "SUPER_ADMIN" });
     expect((await GET(new Request("http://localhost"), context)).status).toBe(403);
   });
   it.each([0, 16, 2.5, "8"])("rejects invalid delta %s", async (value) => {

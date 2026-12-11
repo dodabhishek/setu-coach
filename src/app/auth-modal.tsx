@@ -1,16 +1,20 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import LoginForm from "./login/login-form";
 
-type Mode = "login" | "signup" | "coach";
+type Mode = "login" | "signup";
 
 export default function AuthModal({
   trigger,
   initialMode = "login",
+  openOnMount = false,
+  returnTo,
 }: {
   trigger: ReactNode;
   initialMode?: Mode;
+  openOnMount?: boolean;
+  returnTo?: string | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>("login");
@@ -28,6 +32,10 @@ export default function AuthModal({
   function close() {
     dialog.current?.close();
   }
+
+  useEffect(() => {
+    if (openOnMount && !dialog.current?.open) dialog.current?.showModal();
+  }, [openOnMount]);
 
   async function submitSignup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,29 +65,6 @@ export default function AuthModal({
     }
   }
 
-  async function submitCoachApplication(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(true);
-    setError("");
-    setMessage("");
-    const data = new FormData(form);
-    try {
-      const response = await fetch("/api/v1/coach-applications", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(data)),
-      });
-      if (!response.ok) throw new Error("We could not submit your application. Try again.");
-      setMessage("Application received. A SetuCoach administrator will review it and contact you.");
-      form.reset();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Application failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <>
       <span onClick={() => open(initialMode)} role="presentation">
@@ -97,11 +82,7 @@ export default function AuthModal({
           <div>
             <span className="eyebrow">SetuCoach</span>
             <h2 id="auth-dialog-title">
-              {mode === "login"
-                ? "Welcome back."
-                : mode === "signup"
-                  ? "Create your account."
-                  : "Become a coach."}
+              {mode === "login" ? "Welcome back." : "Create your account."}
             </h2>
           </div>
           <button type="button" className="detail-dialog-close" aria-label="Close" onClick={close}>
@@ -109,7 +90,7 @@ export default function AuthModal({
           </button>
         </div>
         <div className="auth-dialog-body">
-          {mode === "login" && <LoginForm onSuccess={close} />}
+          {mode === "login" && <LoginForm onSuccess={close} returnTo={returnTo} />}
           {mode === "signup" && (
             <form className="auth-form" onSubmit={submitSignup}>
               <label>
@@ -145,25 +126,6 @@ export default function AuthModal({
               </button>
             </form>
           )}
-          {mode === "coach" && (
-            <form className="auth-form" onSubmit={submitCoachApplication}>
-              <label>
-                Full name
-                <input name="name" required minLength={2} maxLength={120} autoComplete="name" />
-              </label>
-              <label>
-                Email address
-                <input name="email" type="email" required autoComplete="email" />
-              </label>
-              <label>
-                Coaching experience
-                <textarea name="experience" required minLength={20} maxLength={2000} rows={5} />
-              </label>
-              <button className="button" disabled={busy}>
-                {busy ? "Sending application…" : "Apply as a coach"}
-              </button>
-            </form>
-          )}
           {error && (
             <p className="form-error" role="alert">
               {error}
@@ -183,11 +145,6 @@ export default function AuthModal({
             {mode !== "signup" && (
               <button type="button" className="text-button" onClick={() => open("signup")}>
                 Create student account
-              </button>
-            )}
-            {mode !== "coach" && (
-              <button type="button" className="text-button" onClick={() => open("coach")}>
-                Apply as a coach
               </button>
             )}
           </div>

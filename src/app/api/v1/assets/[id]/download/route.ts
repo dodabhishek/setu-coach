@@ -25,9 +25,24 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         : {}),
     },
   });
-  if (!asset) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  const lessonAsset = asset
+    ? null
+    : await prisma.courseLessonResource.findFirst({
+        where: { id, status: "READY" },
+        include: { lesson: { include: { section: { include: { course: true } } } } },
+      });
+  if (!asset && (!lessonAsset || lessonAsset.lesson.section.course.status !== "PUBLISHED"))
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (lessonAsset && user.role === "STUDENT" && !lessonAsset.lesson.isPreview) {
+    const enrollment = await prisma.marketplaceEnrollment.findUnique({
+      where: { userId_courseId: { userId: user.id, courseId: lessonAsset.lesson.section.course.id } },
+      select: { status: true },
+    });
+    if (enrollment?.status !== "ACTIVE") return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
   try {
-    const response = NextResponse.redirect(await assetDownload(asset.storageKey, asset.mimeType));
+    const selected = asset ?? lessonAsset!;
+    const response = NextResponse.redirect(await assetDownload(selected.storageKey, selected.mimeType));
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("Referrer-Policy", "no-referrer");
     return response;

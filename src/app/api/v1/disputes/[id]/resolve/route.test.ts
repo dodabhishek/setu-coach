@@ -15,7 +15,7 @@ describe("grade review resolution", () => {
       context,
     );
     expect(response.status).toBe(403);
-    expect(requireRole).toHaveBeenCalledWith(["SUPER_ADMIN", "COACH"]);
+    expect(requireRole).toHaveBeenCalledWith(["SUPER_ADMIN"]);
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
   it("rejects scores outside the grade range", async () => {

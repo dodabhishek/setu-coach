@@ -6,7 +6,7 @@ import { quizAuthoringSchema } from "@/lib/assessments/validation";
 import { codingAuthoringSchema } from "@/lib/assessments/coding-validation";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const { id } = await context.params;
   const current = await prisma.assignment.findUnique({ where: { id } });

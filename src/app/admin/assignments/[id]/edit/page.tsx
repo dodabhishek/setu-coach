@@ -7,7 +7,7 @@ import { AuthoringForm } from "../../new/authoring-form";
 export const dynamic = "force-dynamic";
 export default async function EditAssignmentPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await getCurrentUser();
-  if (!actor || !["SUPER_ADMIN", "COACH"].includes(actor.role))
+  if (!actor || actor.role !== "SUPER_ADMIN")
     return (
       <main className="shell">
         <h1>Access restricted.</h1>

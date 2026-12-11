@@ -14,7 +14,7 @@ import styles from "../../catalog.module.css";
 export const dynamic = "force-dynamic";
 export default async function CohortPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
-  if (!user || !["SUPER_ADMIN", "COACH", "TA"].includes(user.role))
+  if (!user || user.role !== "SUPER_ADMIN")
     return (
       <main className="shell">
         <h1>Access restricted.</h1>
@@ -72,7 +72,7 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
       </section>
       <section className={styles.detailPanel}>
         <h2>Cohort workspace</h2>
-        {user.role !== "TA" && (
+        {user.role === "SUPER_ADMIN" && (
           <CatalogEditor
             kind="cohorts"
             id={id}
@@ -119,7 +119,7 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
               <p>
                 {learnerDate(session.startsAt, user.timezone)} · {session.status}
               </p>
-              {user.role !== "TA" && cohort.status !== "ARCHIVED" && (
+              {user.role === "SUPER_ADMIN" && cohort.status !== "ARCHIVED" && (
                 <>
                   <SessionActions cohortId={id} id={session.id} status={session.status} />
                   <AssetUpload sessionId={session.id} />
@@ -155,7 +155,7 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
             </div>
           </article>
         ))}
-        {user.role !== "TA" && cohort.status !== "ARCHIVED" && (
+        {user.role === "SUPER_ADMIN" && cohort.status !== "ARCHIVED" && (
           <details className={styles.create}>
             <summary>Add a session</summary>
             <SessionForm cohortId={id} />
@@ -164,9 +164,9 @@ export default async function CohortPage({ params }: { params: Promise<{ id: str
         <EnrollmentRoster
           cohortId={id}
           enrollments={cohort.enrollments}
-          canManage={user.role !== "TA" && cohort.status !== "ARCHIVED"}
+          canManage={user.role === "SUPER_ADMIN" && cohort.status !== "ARCHIVED"}
         />
-        {user.role !== "TA" && cohort.status !== "ARCHIVED" && (
+        {user.role === "SUPER_ADMIN" && cohort.status !== "ARCHIVED" && (
           <details className={styles.create}>
             <summary>Invite a learner</summary>
             <InviteForm cohortId={id} />

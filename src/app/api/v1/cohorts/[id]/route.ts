@@ -20,8 +20,7 @@ export async function GET(_request: Request, context: RouteContext) {
   });
   if (!cohort) return NextResponse.json({ error: "cohort_not_found" }, { status: 404 });
 
-  const staffRoles: Role[] = [Role.SUPER_ADMIN, Role.COACH, Role.TA];
-  const staff = staffRoles.includes(user.role);
+  const staff = user.role === Role.SUPER_ADMIN;
   const enrollment = await prisma.cohortEnrollment.findUnique({
     where: { cohortId_userId: { cohortId: id, userId: user.id } },
   });

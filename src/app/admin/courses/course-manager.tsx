@@ -57,6 +57,16 @@ export function CourseManager({ courses, canPublish }: { courses: Course[]; canP
       setBusy(false);
     }
   }
+  async function duplicate(id: string) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch(`/api/v1/courses/${id}/duplicate`, { method: "POST" });
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Could not duplicate the course.");
+      setMessage("Course duplicated as a draft."); router.refresh();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not duplicate the course."); }
+    finally { setBusy(false); }
+  }
 
   return (
     <>
@@ -191,6 +201,12 @@ export function CourseManager({ courses, canPublish }: { courses: Course[]; canP
                   >
                     Manage cohorts →
                   </Link>
+                  <Link className="button" href={`/admin/courses/${course.id}` as never}>
+                    Open course studio →
+                  </Link>
+                  <button className="text-button" type="button" disabled={busy} onClick={() => duplicate(course.id)}>
+                    Duplicate as draft
+                  </button>
                 </DetailDialog>
                 <div className={styles.cardFooter}>
                   <span>
@@ -199,6 +215,7 @@ export function CourseManager({ courses, canPublish }: { courses: Course[]; canP
                   <Link href={`/admin/cohorts?course=${encodeURIComponent(course.id)}`}>
                     Manage cohorts →
                   </Link>
+                  <Link href={`/admin/courses/${course.id}` as never}>Open studio →</Link>
                 </div>
               </div>
             </article>

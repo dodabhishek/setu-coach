@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getCurrentUser } from "@/lib/auth/request";
+import { safeReturnPath } from "@/lib/auth/client-session";
+import { redirect } from "next/navigation";
 import LogoutButton from "./logout-button";
 import AuthModal from "./auth-modal";
 
@@ -22,7 +24,11 @@ const pillars = [
   },
 ];
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth?: string; next?: string | string[] }>;
+}) {
   let user = null;
   try {
     user = await getCurrentUser();
@@ -30,6 +36,10 @@ export default async function Home() {
     /* Public content stays available during DB outages. */
   }
   const workspaceHref = user?.role === "STUDENT" ? "/dashboard" : "/admin";
+  if (user) redirect(workspaceHref);
+  const params = await searchParams;
+  const returnTo = Array.isArray(params.next) ? null : safeReturnPath(params.next);
+  const openLogin = params.auth === "login";
 
   return (
     <div className="home-page">
@@ -44,7 +54,6 @@ export default async function Home() {
             alt=""
             width={190}
             height={120}
-            priority
           />
         </Link>
         <nav className="site-nav" aria-label="Main navigation">
@@ -62,7 +71,11 @@ export default async function Home() {
             </>
           ) : (
             <>
-              <AuthModal trigger={<button className="button button-quiet">Log in</button>} />
+              <AuthModal
+                openOnMount={openLogin}
+                returnTo={returnTo}
+                trigger={<button className="button button-quiet">Log in</button>}
+              />
               <AuthModal
                 initialMode="signup"
                 trigger={<button className="button button-dark">Sign up</button>}

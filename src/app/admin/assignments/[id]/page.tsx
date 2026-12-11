@@ -12,7 +12,7 @@ export default async function AssignmentReviewPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await getCurrentUser();
-  if (!user || !["SUPER_ADMIN", "COACH", "TA"].includes(user.role))
+  if (!user || user.role !== "SUPER_ADMIN")
     return (
       <main className="shell">
         <h1>Access restricted.</h1>
@@ -69,7 +69,7 @@ export default async function AssignmentReviewPage({
                 {dispute.resolution && (
                   <p style={{ whiteSpace: "pre-wrap" }}>Resolution: {dispute.resolution}</p>
                 )}
-                {dispute.status === "OPEN" && user.role !== "TA" && (
+                {dispute.status === "OPEN" && user.role === "SUPER_ADMIN" && (
                   <DisputeForm disputeId={dispute.id} />
                 )}
               </div>

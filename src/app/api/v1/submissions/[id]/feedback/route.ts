@@ -7,7 +7,7 @@ import { queueLearningEmail } from "@/lib/notifications/email";
 
 const schema = z.object({ body: z.string().trim().min(1).max(10000) });
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH, Role.TA]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   let input: unknown;
   try {

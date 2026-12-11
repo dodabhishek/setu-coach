@@ -218,6 +218,44 @@ p {
   padding: 10px 12px;
   margin: 8px 0;
 }
+.preview-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+.preview-banner span {
+  color: #475569;
+}
+.preview-banner a {
+  margin-left: auto;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.question-bank-picker {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 18px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+.question-bank-picker select {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+}
+.question-bank-picker small {
+  color: var(--muted);
+}
 .ops-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1066,9 +1104,11 @@ p {
   max-width: 630px;
   margin: 18px 0 22px;
   color: var(--home-ink);
+  font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
   font-size: clamp(3.4rem, 7vw, 6.35rem);
+  font-weight: 700;
   line-height: 0.93;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.06em;
 }
 .hero-copy h1 em {
   color: #2563eb;
@@ -1127,6 +1167,7 @@ p {
 }
 .hero-visual {
   position: relative;
+  perspective: 900px;
   min-height: 490px;
 }
 .hero-visual::before {
@@ -1136,19 +1177,25 @@ p {
   border-radius: 44% 56% 50% 50% / 40% 42% 58% 60%;
   background: #dbeafe;
   transform: rotate(-8deg);
+  animation: visual-pulse 8s ease-in-out infinite;
 }
 .visual-orbit {
   position: absolute;
   border: 1px solid #bfd3f4;
   border-radius: 50%;
-  transform: rotate(18deg);
+  transform-style: preserve-3d;
+  transform: rotate(18deg) rotateX(62deg);
+  animation: orbit-one 18s linear infinite;
 }
 .orbit-one {
   inset: 38px 7px 45px 35px;
 }
 .orbit-two {
   inset: 90px 40px 9px 0;
-  transform: rotate(-28deg);
+  transform: rotate(-28deg) rotateX(62deg);
+  animation-name: orbit-two;
+  animation-duration: 24s;
+  animation-direction: reverse;
 }
 .floating-card {
   position: absolute;
@@ -1160,6 +1207,7 @@ p {
   background: rgb(255 255 255 / 91%);
   box-shadow: 0 18px 40px rgb(26 75 66 / 14%);
   backdrop-filter: blur(9px);
+  transform-style: preserve-3d;
 }
 .floating-card-top {
   display: flex;
@@ -1185,6 +1233,7 @@ p {
   width: 205px;
   padding: 20px;
   transform: rotate(-6deg);
+  animation: float-schedule 6s ease-in-out infinite;
 }
 .status-dot {
   width: 7px;
@@ -1222,6 +1271,7 @@ p {
   width: 223px;
   padding: 18px;
   transform: rotate(5deg);
+  animation: float-progress 7s ease-in-out 0.7s infinite;
 }
 .progress-card .floating-card-top strong {
   color: #2563eb;
@@ -1249,6 +1299,7 @@ p {
   width: 254px;
   padding: 14px;
   transform: rotate(-3deg);
+  animation: float-coach 6.5s ease-in-out 1.2s infinite;
 }
 .coach-card > span:nth-child(2) {
   display: grid;
@@ -1297,6 +1348,67 @@ p {
   left: 8px;
   color: #2563eb;
   font-size: 0.9rem;
+}
+@keyframes visual-pulse {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(-5deg) scale(1.035);
+  }
+}
+@keyframes orbit-one {
+  from {
+    transform: rotate(18deg) rotateX(62deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotate(18deg) rotateX(62deg) rotateZ(360deg);
+  }
+}
+@keyframes orbit-two {
+  from {
+    transform: rotate(-28deg) rotateX(62deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotate(-28deg) rotateX(62deg) rotateZ(360deg);
+  }
+}
+@keyframes float-schedule {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(5px, -12px, 20px) rotate(-3deg);
+  }
+}
+@keyframes float-progress {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(5deg);
+  }
+  50% {
+    transform: translate3d(-6px, 10px, 14px) rotate(2deg);
+  }
+}
+@keyframes float-coach {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(8px, -7px, 16px) rotate(-1deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual::before,
+  .visual-orbit,
+  .schedule-card,
+  .progress-card,
+  .coach-card {
+    animation: none;
+  }
 }
 .trust-bar {
   display: flex;

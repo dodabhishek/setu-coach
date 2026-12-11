@@ -1,16 +1,48 @@
 import { describe, expect, it, vi } from "vitest";
-import { authenticatedDestination, endSession } from "./client-session";
+import { authenticatedDestination, endSession, safeReturnPath } from "./client-session";
+
+describe("return paths", () => {
+  it.each(["/dashboard", "/marketplace/cart?from=course", "/admin/courses/new"])(
+    'accepts internal path "%s"',
+    (path) => {
+      expect(safeReturnPath(path)).toBe(path);
+    },
+  );
+
+  it.each([
+    undefined,
+    "",
+    "https://example.com",
+    "//example.com",
+    "\\\\example.com",
+    "/%2f%2fexample.com",
+    "/%5cexample.com",
+  ])('rejects unsafe path "%s"', (path) => {
+    expect(safeReturnPath(path)).toBeNull();
+  });
+});
 
 describe("authenticated navigation", () => {
   it.each([
     ["STUDENT", "/dashboard"],
-    ["TA", "/admin"],
-    ["COACH", "/admin"],
     ["SUPER_ADMIN", "/admin"],
   ])("routes a confirmed %s session to %s", async (role, destination) => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ user: { role } }));
     expect(await authenticatedDestination(fetcher)).toBe(destination);
     expect(fetcher).toHaveBeenCalledWith("/api/v1/auth/me", { cache: "no-store" });
+  });
+
+  it("uses a validated internal return path after confirming the session", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ user: { role: "STUDENT" } }))
+      .mockResolvedValueOnce(Response.json({ user: { role: "STUDENT" } }));
+    await expect(authenticatedDestination(fetcher, "/marketplace/cart")).resolves.toBe(
+      "/marketplace/cart",
+    );
+    await expect(authenticatedDestination(fetcher, "https://example.com")).resolves.toBe(
+      "/dashboard",
+    );
   });
 
   it("rejects an expired or missing session instead of navigating", async () => {

@@ -26,7 +26,7 @@ function getGroups(items: NavigationItem[], role: NavigationRole): NavGroup[] {
   const select = (...hrefs: string[]) => items.filter((item) => hrefs.includes(item.href));
   if (role === "STUDENT") {
     return [
-      { id: "learning", label: "Learn", items: select("/dashboard", "/sessions", "/assignments") },
+      { id: "learning", label: "Learn", items: select("/marketplace", "/dashboard", "/sessions", "/assignments") },
       { id: "achievements", label: "Achievements", items: select("/progress", "/certificates") },
       { id: "account", label: "Stay connected", items: select("/notifications", "/settings") },
     ];
@@ -36,14 +36,29 @@ function getGroups(items: NavigationItem[], role: NavigationRole): NavGroup[] {
     {
       id: "academy",
       label: "Learning management",
-      items: select("/admin/cohorts", "/admin/courses", "/admin/assignments"),
+      items: select("/admin/cohorts", "/admin/courses", "/admin/assignments", "/admin/students", "/admin/enrollments", "/admin/analytics", "/admin/orders", "/admin/audit-logs", "/admin/question-bank", "/admin/reports", "/admin/announcements"),
     },
     { id: "account", label: "Account", items: select("/settings") },
   ];
 }
 
 export default function AppShellClient({ children, items, unreadCount, user }: Props) {
+  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Public marketing and authentication pages own their complete layout. The
+  // workspace chrome must not be mounted around them when a user is already
+  // signed in, otherwise both navigation systems appear at once.
+  const isShelllessRoute = [
+    "/",
+    "/login",
+    "/onboarding",
+    "/reset-password",
+    "/verify-email",
+  ].includes(pathname);
+
+  if (isShelllessRoute) return children;
+
   return (
     <div className={`app-shell restored-shell${sidebarOpen ? " sidebar-open" : ""}`}>
       <a className="skip-link" href="#main-content">
@@ -256,7 +271,7 @@ function SidebarLink({
   return (
     <Link
       className={`nav-item${active ? " active" : ""}${indented ? " nav-child" : ""}`}
-      href={item.href}
+      href={item.href as never}
       aria-current={active ? "page" : undefined}
       onClick={onClose}
     >

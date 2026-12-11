@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function NewAssignmentPage() {
   const user = await getCurrentUser();
-  const canAuthor = user?.role === Role.SUPER_ADMIN || user?.role === Role.COACH;
+  const canAuthor = user?.role === Role.SUPER_ADMIN;
   if (!user || !canAuthor) {
     return (
       <main className="shell">
@@ -29,6 +29,13 @@ export default async function NewAssignmentPage() {
     orderBy: { startDate: "asc" },
     select: { id: true, name: true, course: { select: { title: true } } },
   });
+  let bankQuestions: { id: string; prompt: string; options: string[]; answer: string; explanation: string }[] = [];
+  try {
+    const records = await prisma.questionBankQuestion.findMany({ where: { isArchived: false, type: "SINGLE_CHOICE" }, orderBy: { updatedAt: "desc" }, take: 200, select: { id: true, prompt: true, options: true, answer: true, explanation: true } });
+    bankQuestions = records.map((question) => ({ id: question.id, prompt: question.prompt, options: Array.isArray(question.options) ? question.options.map(String) : [], answer: String(question.answer), explanation: question.explanation ?? "" }));
+  } catch {
+    // The authoring flow remains available while the optional question-bank migration is pending.
+  }
 
   return (
     <main className="dashboard-shell">
@@ -39,7 +46,7 @@ export default async function NewAssignmentPage() {
         <span className="eyebrow">Assignment authoring</span>
         <h1>Create an assignment.</h1>
         <p>Draft a quiz or coding problem for an active cohort.</p>
-        <AuthoringForm cohorts={cohorts} />
+        <AuthoringForm cohorts={cohorts} bankQuestions={bankQuestions} />
       </section>
     </main>
   );

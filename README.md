@@ -16,6 +16,26 @@ through GitHub Issues using short-lived branches and pull requests.
 4. Run `npm run db:generate` and `npm run db:validate`.
 5. Start the app with `npm run dev`.
 
+### Applying feature database changes
+
+After starting PostgreSQL, apply the idempotent marketplace, course-media, and question-bank
+changes with `npm run db:apply:features`. This command does not reset the database or delete
+records. The single-Super-Admin change in `prisma/changes/0051_single_super_admin.sql` is a
+separate maintenance migration and should be applied only according to `docs/single-super-admin.md`.
+
+### Single Super Admin provisioning
+
+The only active roles are `SUPER_ADMIN` and `STUDENT`. Public signup always creates a student;
+there is no Super Admin registration flow. Apply `prisma/changes/0051_single_super_admin.sql`
+against a backup, then run `npm run db:bootstrap-super-admin` with `SUPER_ADMIN_EMAIL`,
+`SUPER_ADMIN_NAME`, and `SUPER_ADMIN_PASSWORD` set through the deployment secret manager when a
+new owner must be provisioned. The command is idempotent and refuses to guess when ownership is
+ambiguous.
+
+The database enforces one Super Admin with a partial unique index and protects the last account
+from ordinary deletion or downgrade. See `docs/single-super-admin.md` for rollout, backup, and
+recovery procedures.
+
 ## Email worker
 
 Run the durable email worker in a second terminal:

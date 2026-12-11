@@ -61,7 +61,7 @@ describe("student assessment list", () => {
     expect(db.list).not.toHaveBeenCalled();
   });
   it("redirects staff to their assessment management page", async () => {
-    db.user.mockResolvedValue({ role: "COACH" });
+    db.user.mockResolvedValue({ role: "SUPER_ADMIN" });
     await expect(render()).rejects.toThrow("redirect:/admin/assignments");
     expect(db.list).not.toHaveBeenCalled();
   });

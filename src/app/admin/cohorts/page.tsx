@@ -13,7 +13,7 @@ export default async function CohortsPage({
   searchParams: Promise<{ course?: string | string[] }>;
 }) {
   const user = await getCurrentUser();
-  if (!user || !["SUPER_ADMIN", "COACH", "TA"].includes(user.role))
+  if (!user || user.role !== "SUPER_ADMIN")
     return (
       <main className="shell">
         <h1>Access restricted.</h1>
@@ -73,16 +73,11 @@ export default async function CohortsPage({
           </strong>
         </div>
       </section>
-      {user.role !== "TA" && (
+      {user.role === "SUPER_ADMIN" && (
         <details className={styles.create}>
           <summary>Create a cohort</summary>
           <CohortForm courses={courses.filter((item) => item.status !== "ARCHIVED")} />
         </details>
-      )}
-      {user.role === "TA" && (
-        <p className="notice">
-          You can review cohorts and learners. A coach or super admin manages changes.
-        </p>
       )}
       <CohortList
         key={initialCourse}

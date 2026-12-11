@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 type Cohort = { id: string; name: string; course: { title: string } };
 type AssignmentType = "QUIZ" | "CODING";
 type Question = { prompt: string; options: string[]; correctIndex: number; explanation: string };
+type BankQuestion = { id: string; prompt: string; options: string[]; answer: string; explanation: string };
 type TestCase = { input: string; expected: string; isHidden: boolean };
 export type AssignmentDraft = {
   id: string;
@@ -37,9 +38,11 @@ function isoDate(value: string) {
 
 export function AuthoringForm({
   cohorts,
+  bankQuestions,
   initial,
 }: {
   cohorts: Cohort[];
+  bankQuestions?: BankQuestion[];
   initial?: AssignmentDraft;
 }) {
   const [type, setType] = useState<AssignmentType>(initial?.type ?? "QUIZ");
@@ -62,6 +65,7 @@ export function AuthoringForm({
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [bankQuestionId, setBankQuestionId] = useState("");
 
   function updateQuestion(index: number, update: Partial<Question>) {
     setQuestions((current) =>
@@ -73,6 +77,16 @@ export function AuthoringForm({
     setTestCases((current) =>
       current.map((testCase, item) => (item === index ? { ...testCase, ...update } : testCase)),
     );
+  }
+
+  function addBankQuestion() {
+    const bankQuestion = bankQuestions?.find((question) => question.id === bankQuestionId);
+    if (!bankQuestion || bankQuestion.options.length < 2) return;
+    const numericAnswer = Number(bankQuestion.answer);
+    const correctIndex = Number.isInteger(numericAnswer) && numericAnswer >= 0 && numericAnswer < bankQuestion.options.length ? numericAnswer : bankQuestion.options.findIndex((option) => option === bankQuestion.answer);
+    if (correctIndex < 0) return;
+    setQuestions((current) => [...current, { prompt: bankQuestion.prompt, options: bankQuestion.options, correctIndex, explanation: bankQuestion.explanation }]);
+    setBankQuestionId("");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -222,6 +236,7 @@ export function AuthoringForm({
               + Add question
             </button>
           </div>
+          {bankQuestions?.length ? <div className="question-bank-picker"><select value={bankQuestionId} onChange={(event) => setBankQuestionId(event.target.value)} aria-label="Question bank question"><option value="">Add from question bank…</option>{bankQuestions.map((question) => <option key={question.id} value={question.id}>{question.prompt.slice(0, 100)}</option>)}</select><button className="text-button" type="button" disabled={!bankQuestionId} onClick={addBankQuestion}>Add selected question</button><small>Questions are copied into this quiz as a snapshot.</small></div> : null}
           {questions.map((question, index) => (
             <fieldset className="authoring-card" key={index}>
               <legend>Question {index + 1}</legend>

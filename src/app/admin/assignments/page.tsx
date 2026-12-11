@@ -7,7 +7,7 @@ import { DetailDialog } from "@/app/detail-dialog";
 export const dynamic = "force-dynamic";
 export default async function AssignmentsPage() {
   const user = await getCurrentUser();
-  if (!user || !["SUPER_ADMIN", "COACH", "TA"].includes(user.role))
+  if (!user || user.role !== "SUPER_ADMIN")
     return (
       <main className="shell">
         <h1>Access restricted.</h1>
@@ -22,7 +22,7 @@ export default async function AssignmentsPage() {
       <Link href="/admin">← Operations</Link>
       <section className="dashboard-section">
         <h1>Assignments</h1>
-        {user.role !== "TA" && (
+        {user.role === "SUPER_ADMIN" && (
           <Link className="button" href="/admin/assignments/new">
             Create assignment
           </Link>
@@ -50,9 +50,10 @@ export default async function AssignmentsPage() {
                   {assignment.cohort.name} · {assignment.type} · {assignment.status}
                 </p>
                 <p>{assignment._count.submissions} submissions</p>
-                {user.role !== "TA" && ["DRAFT", "IN_REVIEW"].includes(assignment.status) && (
-                  <Link href={`/admin/assignments/${assignment.id}/edit`}>Edit draft</Link>
-                )}
+                {user.role === "SUPER_ADMIN" &&
+                  ["DRAFT", "IN_REVIEW"].includes(assignment.status) && (
+                    <Link href={`/admin/assignments/${assignment.id}/edit`}>Edit draft</Link>
+                  )}
                 <p>
                   <Link className="button" href={`/admin/assignments/${assignment.id}`}>
                     Review {assignment._count.submissions} submissions

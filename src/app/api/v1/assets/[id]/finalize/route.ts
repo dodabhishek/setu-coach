@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth/authorize";
 import { prisma } from "@/lib/prisma";
 import { scanAndPromote } from "@/lib/storage/assets";
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
-  const actor = await requireRole([Role.SUPER_ADMIN, Role.COACH]);
+  const actor = await requireRole([Role.SUPER_ADMIN]);
   if (!actor) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const { id } = await context.params;
   const asset = await prisma.resource.findFirst({

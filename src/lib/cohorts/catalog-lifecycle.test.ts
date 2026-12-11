@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 
 describe("catalog publication and capacity", () => {
-  it.each(["STUDENT", "TA", "COACH"])("denies publication for %s", async (role) => {
+  it.each(["STUDENT"])("denies publication for %s", async (role) => {
     mocks.user.mockResolvedValue({ id: "actor", role });
     expect((await updateCatalog(request({ status: "PUBLISHED" }), "cohort", "cohort")).status).toBe(
       403,

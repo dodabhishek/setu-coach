@@ -24,7 +24,7 @@ const request = (body: unknown) =>
   new Request("http://localhost", { method: "POST", body: JSON.stringify(body) });
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.user.mockResolvedValue({ id: "coach-1", role: "COACH" });
+  mocks.user.mockResolvedValue({ id: "admin-1", role: "SUPER_ADMIN" });
   mocks.createCourse.mockResolvedValue({ id: "course-1", ...course, status: "DRAFT" });
   mocks.parent.mockResolvedValue({ id: "course-1", status: "PUBLISHED" });
   mocks.createCohort.mockResolvedValue({ id: "cohort-1", ...cohort, status: "DRAFT" });
@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 
 describe("catalog creation", () => {
-  it.each([null, "STUDENT", "TA"])(
+  it.each([null, "STUDENT"])(
     "rejects unauthorized role %s before database writes",
     async (role) => {
       mocks.user.mockResolvedValue(role ? { role } : null);
@@ -47,7 +47,8 @@ describe("catalog creation", () => {
       expect(mocks.transaction).not.toHaveBeenCalled();
     },
   );
-  it.each(["COACH", "SUPER_ADMIN"])("allows %s to create an audited draft", async (role) => {
+  it("allows the Super Admin to create an audited draft", async () => {
+    const role = "SUPER_ADMIN";
     mocks.user.mockResolvedValue({ id: "actor", role });
     const res = await createCatalog(request({ ...course, status: "PUBLISHED" }), "course");
     expect(res.status).toBe(201);
